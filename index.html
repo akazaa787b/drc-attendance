@@ -59,6 +59,9 @@
     .badge-sync-warn { background: #fef3c7; color: #92400e; }
     .badge-admin { background: #dbeafe; color: #1e40af; }
     .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
@@ -67,16 +70,40 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: all 0.18s ease;
     }
-    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:hover:not(:disabled) { background: #f8fafc; transform: translateY(-1px); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
     .btn-success:hover:not(:disabled) { background: #15803d; }
     .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
-    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* Beautiful Gradient Action Buttons for Exports */
+    .btn-export-excel {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+    }
+    .btn-export-excel:hover:not(:disabled) {
+      background: linear-gradient(135deg, #047857 0%, #059669 100%);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.38);
+      transform: translateY(-1px);
+    }
+    .btn-export-pdf {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+    .btn-export-pdf:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1e40af 0%, #4338ca 100%);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.38);
+      transform: translateY(-1px);
+    }
 
     .card {
       background: var(--card);
@@ -142,6 +169,34 @@
       cursor: pointer;
     }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+    }
+    .cal-toolbar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e3a8a;
+    }
+    .cal-toolbar-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .cal-export-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
@@ -232,10 +287,36 @@
     }
 
     @media print {
-      body * { visibility: hidden; }
-      #payslipModal, #payslipModal * { visibility: visible; }
-      #payslipModal { position: fixed; inset: 0; background: #fff; display: flex !important; align-items: flex-start; justify-content: center; }
-      #payslipModal .no-print { display: none !important; }
+      body.print-payslip * { visibility: hidden; }
+      body.print-payslip #payslipModal,
+      body.print-payslip #payslipModal * { visibility: visible; }
+      body.print-payslip #payslipModal {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        display: flex !important;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      body.print-payslip #payslipModal .no-print { display: none !important; }
+
+      body.print-calendar * { visibility: hidden; }
+      body.print-calendar #viewCalendar,
+      body.print-calendar #viewCalendar * { visibility: visible; }
+      body.print-calendar #viewCalendar {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        border: none;
+        box-shadow: none;
+        padding: 10px;
+        width: 100%;
+      }
+      body.print-calendar #viewCalendar .no-print { display: none !important; }
+      body.print-calendar .table-wrap { overflow: visible !important; }
+      body.print-calendar #calendarTable { font-size: 9px !important; width: 100% !important; }
+      body.print-calendar #calendarTable th,
+      body.print-calendar #calendarTable td { padding: 3px 2px !important; min-width: 18px !important; }
     }
   </style>
 </head>
@@ -250,7 +331,10 @@
         <span id="syncBadge" class="badge badge-sync-warn">Connecting Cloud...</span>
         <span id="roleBadge" class="badge badge-admin" style="display:none;">Admin Mode</span>
         <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Hide My Salary</button>
-        <button id="exportBtn" class="btn btn-sm" style="display:none;" onclick="exportCSV()">Export CSV</button>
+        <button id="exportBtn" class="btn btn-export-excel btn-sm" style="display:none;" onclick="exportCSV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Payroll CSV
+        </button>
         <button id="adminToggleBtn" class="btn" onclick="openAdminModal()">Admin Login</button>
       </div>
     </header>
@@ -286,9 +370,9 @@
     <div id="viewDaily" class="card">
       <div class="legend">
         <span><strong>P</strong> = Present</span>
-        <span><strong>AL</strong> = Approved Leave</span>
+        <span><strong>AL</strong> = Approved Leave (Paid)</span>
         <span><strong>PL</strong> = Paid Leave</span>
-        <span><strong>HD</strong> = Half Day</span>
+        <span><strong>HD</strong> = Half Day (0.5 Paid / 0.5 Unpaid)</span>
         <span><strong>UP</strong> = Unpaid Leave</span>
         <span><strong>UL</strong> = Unauthorized Leave</span>
         <span><strong>HOL</strong> = Weekly Off / Holiday</span>
@@ -313,6 +397,22 @@
     </div>
 
     <div id="viewCalendar" class="card" style="display:none;">
+      <div class="cal-toolbar">
+        <div>
+          <div class="cal-toolbar-title">Monthly Attendance Register — <span id="calMonthLabel"></span></div>
+          <div class="cal-toolbar-sub">Full day-by-day attendance overview across all employees</div>
+        </div>
+        <div id="calAdminActions" class="cal-export-group no-print" style="display:none;">
+          <button class="btn btn-export-excel btn-sm" onclick="exportCalendarCSV()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Export Calendar CSV
+          </button>
+          <button class="btn btn-export-pdf btn-sm" onclick="printCalendarPDF()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save Calendar PDF
+          </button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table id="calendarTable"></table>
       </div>
@@ -321,15 +421,15 @@
     <div id="viewHolidays" class="card" style="display:none;">
       <div class="grid-2">
         <div>
-          <h3>Recurring Weekly Off-Days</h3>
-          <div id="weeklyOffCheckboxes" style="display:flex; flex-direction:column; gap:8px; margin:10px 0 14px;"></div>
+          <h3 style="margin-top:0;">Recurring Weekly Off-Days</h3>
+          <div id="weeklyOffCheckboxes" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
           <button class="btn btn-primary" onclick="saveWeeklyOffs()">Save Weekly Off-Days</button>
         </div>
         <div>
-          <h3>Specific Holiday Dates</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 12px;">
+          <h3 style="margin-top:0;">Specific Holiday Dates</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <input type="date" id="holidayDateInput" />
-            <input type="text" id="holidayTitleInput" placeholder="Holiday title (e.g., Eid-ul-Fitr)" style="flex:1; min-width:160px;" />
+            <input type="text" id="holidayTitleInput" placeholder="Holiday title (e.g., Eid Holiday)" />
             <button class="btn btn-primary" onclick="addOrUpdateHoliday()">Add Holiday</button>
           </div>
           <div id="customHolidaysList"></div>
@@ -340,24 +440,24 @@
     <div id="viewAdmin" class="card" style="display:none;">
       <div class="grid-2" style="margin-bottom:18px;">
         <div>
-          <h3>Office Hours</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <h3 style="margin-top:0;">Office Hours</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
             <div class="control-group">
-              <label for="cfgStartTime">Start Time</label>
+              <label>Start Time</label>
               <input type="time" id="cfgStartTime" value="10:00" />
             </div>
             <button class="btn btn-primary" onclick="saveOfficeConfig()">Save Hours</button>
           </div>
         </div>
         <div>
-          <h3>Admin Login Credentials</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <h3 style="margin-top:0;">Admin Login Credentials</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
             <div class="control-group">
-              <label for="cfgAdminUser">Username</label>
-              <input type="text" id="cfgAdminUser" placeholder="admin" />
+              <label>Username</label>
+              <input type="text" id="cfgAdminUser" />
             </div>
             <div class="control-group">
-              <label for="cfgAdminPass">New Password</label>
+              <label>New Password</label>
               <input type="password" id="cfgAdminPass" placeholder="New password" />
             </div>
             <button class="btn btn-primary" onclick="saveAdminCredentials()">Update Login</button>
@@ -385,20 +485,21 @@
       </div>
     </div>
 
-    <footer>Created by John Smith • Daffodil Response Center</footer>
+    <footer>
+      Created by John Smith • Daffodil Response Center
+    </footer>
   </div>
 
-  <!-- Admin Login Modal -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal">
       <h3>Admin Login</h3>
       <div class="form-row">
-        <label for="loginUser">Username</label>
-        <input type="text" id="loginUser" placeholder="Enter admin username" />
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="admin" />
       </div>
       <div class="form-row">
-        <label for="loginPass">Password</label>
-        <input type="password" id="loginPass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
       </div>
       <div id="loginError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid username or password.</div>
       <div class="modal-actions">
@@ -408,12 +509,11 @@
     </div>
   </div>
 
-  <!-- Salary PIN Modal -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="pinModalTitle">Unlock Salary</h3>
       <div class="form-row">
-        <label for="pinInput">Enter Your Personal Salary PIN</label>
+        <label>Enter Your Personal Salary PIN</label>
         <input type="password" id="pinInput" maxlength="8" placeholder="4-digit PIN" onkeydown="if(event.key==='Enter') submitPin()" />
       </div>
       <div id="pinError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Incorrect PIN. Please try again.</div>
@@ -424,13 +524,12 @@
     </div>
   </div>
 
-  <!-- Payslip Modal -->
   <div id="payslipModal" class="modal-backdrop">
     <div class="modal" style="max-width:480px;">
       <div id="payslipContent"></div>
       <div class="modal-actions no-print">
         <button class="btn" onclick="closePayslipModal()">Close</button>
-        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-export-pdf" onclick="printPayslipPDF()">Print / Save PDF</button>
       </div>
     </div>
   </div>
@@ -759,6 +858,7 @@
 
     function renderCalendar() {
       const selMonth = document.getElementById("selectedMonth").value;
+      document.getElementById("calMonthLabel").textContent = selMonth;
       const [y, m] = selMonth.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
       const tbl = document.getElementById("calendarTable");
@@ -791,6 +891,61 @@
       });
       bodyHtml += `</tbody>`;
       tbl.innerHTML = headHtml + bodyHtml;
+    }
+
+    function exportCalendarCSV() {
+      if (!isAdmin) return;
+      const selMonth = document.getElementById("selectedMonth").value;
+      const [y, m] = selMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const header = ["Employee", "Role"];
+      for (let d = 1; d <= daysInMonth; d++) {
+        header.push(`${selMonth}-${String(d).padStart(2, "0")}`);
+      }
+      header.push("Paid Days", "Unpaid Days");
+
+      const rows = [header];
+      state.employees.forEach((emp) => {
+        const row = [emp.name, emp.role];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const hol = isHolidayDate(ds);
+          const rec = (state.attendance[ds] || {})[emp.id];
+          if (rec && rec.status) {
+            row.push(rec.status);
+          } else if (hol) {
+            row.push("HOL");
+          } else {
+            row.push("");
+          }
+        }
+        const stats = getEmployeeMonthStats(emp.id, selMonth);
+        row.push(stats.paidDays, stats.unpaid);
+        rows.push(row);
+      });
+
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `DRC-Monthly-Calendar-${selMonth}.csv`;
+      a.click();
+    }
+
+    function printCalendarPDF() {
+      if (!isAdmin) return;
+      document.body.classList.remove("print-payslip");
+      document.body.classList.add("print-calendar");
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-calendar"), 500);
+    }
+
+    function printPayslipPDF() {
+      document.body.classList.remove("print-calendar");
+      document.body.classList.add("print-payslip");
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-payslip"), 500);
     }
 
     function renderHolidaysTab() {
@@ -941,7 +1096,8 @@
 
     function updateRoleUI() {
       document.getElementById("roleBadge").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("exportBtn").style.display = isAdmin ? "inline-block" : "none";
+      document.getElementById("exportBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("calAdminActions").style.display = isAdmin ? "flex" : "none";
       document.getElementById("tabHolidaysBtn").style.display = isAdmin ? "inline-block" : "none";
       document.getElementById("tabAdminBtn").style.display = isAdmin ? "inline-block" : "none";
       document.getElementById("adminToggleBtn").textContent = isAdmin ? "Logout Admin" : "Admin Login";
@@ -1097,11 +1253,14 @@
       lockAllSalaries,
       openPayslip,
       closePayslipModal,
+      printPayslipPDF,
       switchTab,
       onDateChange,
       onMonthChange,
       jumpToToday,
-      exportCSV
+      exportCSV,
+      exportCalendarCSV,
+      printCalendarPDF
     });
 
     (function init() {
