@@ -179,6 +179,8 @@
       height: 1px;
     }
     .table-wrap { overflow-x: auto; }
+    #dailyTableWrap, #calTableWrap { scrollbar-width: none; -ms-overflow-style: none; }
+    #dailyTableWrap::-webkit-scrollbar, #calTableWrap::-webkit-scrollbar { display: none; }
 
     .float-scroll {
       position: fixed;
@@ -419,9 +421,6 @@
         <span><strong>UL</strong> = Unauthorized Leave</span>
         <span><strong>HOL</strong> = Weekly Off / Holiday</span>
       </div>
-      <div id="dailyTopScroll" class="top-scroll-wrap">
-        <div id="dailyTopScrollInner" class="top-scroll-inner"></div>
-      </div>
       <div id="dailyTableWrap" class="table-wrap">
         <table id="dailyTable">
           <thead>
@@ -456,9 +455,6 @@
             Print / Save PDF
           </button>
         </div>
-      </div>
-      <div id="calTopScroll" class="top-scroll-wrap no-print">
-        <div id="calTopScrollInner" class="top-scroll-inner"></div>
       </div>
       <div id="calTableWrap" class="table-wrap">
         <table id="calendarTable"></table>
@@ -1390,12 +1386,13 @@
       }
       const rect = wrap.getBoundingClientRect();
       const vh = window.innerHeight;
-      // Show only while the table is on screen but its own scrollbar (at the bottom) is not
-      const visible = rect.top < vh - 40 && rect.bottom > vh;
+      // Show while the table is on screen; stick to the screen bottom, or sit right under the table once its end is visible
+      const visible = rect.top < vh - 40 && rect.bottom > 40;
       if (!visible) {
         floatEl.classList.remove("show");
         return;
       }
+      floatEl.style.bottom = Math.max(0, vh - rect.bottom - 18) + "px";
       floatEl.style.left = rect.left + "px";
       floatEl.style.width = rect.width + "px";
       innerEl.style.width = wrap.scrollWidth + "px";
