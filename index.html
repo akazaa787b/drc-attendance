@@ -179,6 +179,23 @@
       height: 1px;
     }
     .table-wrap { overflow-x: auto; }
+
+    .float-scroll {
+      position: fixed;
+      bottom: 0;
+      height: 18px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: rgba(241, 245, 249, 0.96);
+      border: 1px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.12);
+      z-index: 900;
+      display: none;
+    }
+    .float-scroll.show { display: block; }
+    .float-scroll-inner { height: 1px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
     th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
@@ -320,6 +337,7 @@
     }
 
     @media print {
+      .float-scroll { display: none !important; }
       body.print-calendar * { visibility: hidden; }
       body.print-calendar #viewCalendar,
       body.print-calendar #viewCalendar * { visibility: visible; }
@@ -518,6 +536,8 @@
       Created by John Smith • Daffodil Response Center
     </footer>
   </div>
+
+  <div id="floatScroll" class="float-scroll"><div id="floatScrollInner" class="float-scroll-inner"></div></div>
 
   <div id="adminModal" class="modal-backdrop">
     <div class="modal">
@@ -829,6 +849,7 @@
           });
         }
       });
+      updateFloatingScrollbar();
     }
 
     function renderDailyTable() {
@@ -1265,10 +1286,143 @@
 
     function printCalendarPDF() {
       if (!isAdmin) return;
-      document.body.classList.add("print-calendar");
-      window.print();
-      setTimeout(() => document.body.classList.remove("print-calendar"), 500);
+      const selMonth = document.getElementById("selectedMonth").value;
+      const [y, m] = selMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const salChk = document.getElementById("includeSalaryChk");
+      const includeSalary = salChk ? salChk.checked : true;
+      const monthLabel = new Date(y, m - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+      const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+      let head = `<tr><th class="name">Employee</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dow = DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()].slice(0, 2);
+        head += `<th class="day ${isHolidayDate(ds) ? "hol" : ""}">${d}<br><span class="dow">${dow}</span></th>`;
+      }
+      if (includeSalary) head += `<th class="sal">Net Salary</th>`;
+      head += `</tr>`;
+
+      let body = "";
+      state.employees.forEach((emp) => {
+        body += `<tr><td class="name"><strong>${esc(emp.name)}</strong><br><span class="role">${esc(emp.role || "")}</span></td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const hol = isHolidayDate(ds);
+          const rec = (state.attendance[ds] || {})[emp.id];
+          if (rec && rec.status) {
+            body += `<td class="day"><span class="code c-${rec.status}">${rec.status}</span></td>`;
+          } else if (hol) {
+            body += `<td class="day hol">HOL</td>`;
+          } else {
+            body += `<td class="day empty">·</td>`;
+          }
+        }
+        if (includeSalary) {
+          body += `<td class="sal">৳${calcNetSalary(emp, selMonth).toLocaleString()}</td>`;
+        }
+        body += `</tr>`;
+      });
+
+      const docHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>DRC-Monthly-Calendar-${selMonth}</title>
+        <style>
+          @page { size: A4 landscape; margin: 8mm; }
+          * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+          h1 { font-size: 14px; margin: 0 0 2px; }
+          .sub { font-size: 10px; color: #64748b; margin-bottom: 8px; }
+          table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8px; }
+          th, td { border: 1px solid #cbd5e1; padding: 3px 1px; text-align: center; overflow: hidden; }
+          th { background: #f1f5f9; font-weight: 700; }
+          th.name, td.name { width: 120px; text-align: left; padding-left: 4px; word-wrap: break-word; }
+          th.sal, td.sal { width: 70px; }
+          td.sal { background: #f0fdf4; color: #166534; font-weight: 700; }
+          th.sal { background: #ecfdf5; color: #065f46; }
+          .dow { font-weight: 400; color: #64748b; font-size: 7px; }
+          .role { color: #64748b; font-size: 7px; }
+          .hol { background: #f3e8ff; color: #6b21a8; font-weight: 700; font-size: 7px; }
+          .empty { color: #cbd5e1; }
+          .code { display: inline-block; padding: 1px 2px; border-radius: 3px; font-weight: 700; font-size: 7px; }
+          .c-P { background: #dcfce7; color: #166534; }
+          .c-AL, .c-PL { background: #dbeafe; color: #1e40af; }
+          .c-HD { background: #fef3c7; color: #92400e; }
+          .c-UP, .c-UL { background: #fee2e2; color: #991b1b; }
+          .legend { margin-top: 8px; font-size: 8px; color: #475569; }
+          tr { page-break-inside: avoid; }
+          thead { display: table-header-group; }
+        </style></head><body>
+        <h1>Daffodil Response Center — Monthly Attendance Register</h1>
+        <div class="sub">${monthLabel} • Working Days: ${getWorkingDaysInMonth(selMonth)}</div>
+        <table><thead>${head}</thead><tbody>${body}</tbody></table>
+        <div class="legend">P = Present • AL = Approved Leave • PL = Paid Leave • HD = Half Day • UP = Unpaid Leave • UL = Unauthorized Leave • HOL = Weekly Off / Holiday</div>
+        </body></html>`;
+
+      const old = document.getElementById("calPrintFrame");
+      if (old) old.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "calPrintFrame";
+      frame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;";
+      document.body.appendChild(frame);
+      const fdoc = frame.contentWindow.document;
+      fdoc.open();
+      fdoc.write(docHtml);
+      fdoc.close();
+      setTimeout(() => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      }, 300);
     }
+
+    function updateFloatingScrollbar() {
+      const floatEl = document.getElementById("floatScroll");
+      const innerEl = document.getElementById("floatScrollInner");
+      if (!floatEl || !innerEl) return;
+
+      const candidates = ["dailyTableWrap", "calTableWrap"]
+        .map((id) => document.getElementById(id))
+        .filter((el) => el && el.offsetParent !== null);
+      const wrap = candidates[0];
+      floatEl._target = wrap || null;
+
+      if (!wrap || wrap.scrollWidth <= wrap.clientWidth + 1) {
+        floatEl.classList.remove("show");
+        return;
+      }
+      const rect = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Show only while the table is on screen but its own scrollbar (at the bottom) is not
+      const visible = rect.top < vh - 40 && rect.bottom > vh;
+      if (!visible) {
+        floatEl.classList.remove("show");
+        return;
+      }
+      floatEl.style.left = rect.left + "px";
+      floatEl.style.width = rect.width + "px";
+      innerEl.style.width = wrap.scrollWidth + "px";
+      floatEl.classList.add("show");
+      if (Math.abs(floatEl.scrollLeft - wrap.scrollLeft) > 1) floatEl.scrollLeft = wrap.scrollLeft;
+    }
+
+    (function bindFloatingScrollbar() {
+      const floatEl = document.getElementById("floatScroll");
+      let syncing = false;
+      floatEl.addEventListener("scroll", () => {
+        if (syncing || !floatEl._target) return;
+        syncing = true;
+        floatEl._target.scrollLeft = floatEl.scrollLeft;
+        syncing = false;
+      });
+      ["dailyTableWrap", "calTableWrap"].forEach((id) => {
+        document.getElementById(id).addEventListener("scroll", (e) => {
+          if (syncing || floatEl._target !== e.target) return;
+          syncing = true;
+          floatEl.scrollLeft = e.target.scrollLeft;
+          syncing = false;
+        });
+      });
+      window.addEventListener("scroll", updateFloatingScrollbar, { passive: true });
+      window.addEventListener("resize", updateFloatingScrollbar);
+    })();
 
     function renderAll() {
       updateRoleUI();
