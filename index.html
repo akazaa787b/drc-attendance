@@ -59,6 +59,9 @@
     .badge-sync-warn { background: #fef3c7; color: #92400e; }
     .badge-admin { background: #dbeafe; color: #1e40af; }
     .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
@@ -68,9 +71,6 @@
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
     .btn:hover:not(:disabled) { background: #f8fafc; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -81,24 +81,71 @@
     .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
     .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
 
+    /* Upgraded Export Toolbar & Buttons */
+    .export-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #c7d2fe;
+    }
+    .export-toolbar-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .export-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .salary-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .salary-toggle-pill input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
     .btn-export-csv {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff;
       border: none;
       box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
     }
-    .btn-export-csv:hover:not(:disabled) {
+    .btn-export-csv:hover {
       background: linear-gradient(135deg, #047857 0%, #059669 100%);
       transform: translateY(-1px);
     }
     .btn-export-pdf {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
       color: #fff;
       border: none;
-      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
     }
-    .btn-export-pdf:hover:not(:disabled) {
-      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    .btn-export-pdf:hover {
+      background: linear-gradient(135deg, #1e40af 0%, #4338ca 100%);
       transform: translateY(-1px);
     }
 
@@ -167,15 +214,14 @@
     }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Top synchronized horizontal scrollbar + sticky employee column */
-    .top-scroll-wrap {
+    /* Top Horizontal Scrollbar + Sticky Employee Column */
+    .top-scroll {
       overflow-x: auto;
       overflow-y: hidden;
       height: 14px;
       margin-bottom: 6px;
       border-radius: 6px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
+      background: #f1f5f9;
     }
     .top-scroll-inner {
       height: 1px;
@@ -183,18 +229,19 @@
     .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      position: relative;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
     th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     tr:hover td { background: #f8fafc; }
 
-    .sticky-col {
+    th.sticky-col, td.sticky-col {
       position: sticky;
       left: 0;
       z-index: 2;
-      background: #fff;
-      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.06);
+      background: #ffffff;
+      box-shadow: 2px 0 5px -2px rgba(15, 23, 42, 0.08);
     }
     th.sticky-col {
       background: #f8fafc;
@@ -241,38 +288,14 @@
       min-width: 32px;
     }
     .cal-hol { background: #f3e8ff !important; color: #6b21a8; font-weight: 700; }
-
-    .cal-export-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
-      border: 1px solid #dbeafe;
-    }
-    .cal-salary-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-      background: #fff;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      cursor: pointer;
-      user-select: none;
-    }
-    .cal-salary-toggle input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      cursor: pointer;
+    .cal-sal-col {
+      background: #f0fdf4;
+      color: #166534;
+      font-weight: 700;
+      text-align: right;
+      padding-left: 12px;
+      padding-right: 12px;
+      border-left: 2px solid #bbf7d0;
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
@@ -320,19 +343,6 @@
     }
 
     @media print {
-      body.print-payslip * { visibility: hidden; }
-      body.print-payslip #payslipModal,
-      body.print-payslip #payslipModal * { visibility: visible; }
-      body.print-payslip #payslipModal {
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        display: flex !important;
-        align-items: flex-start;
-        justify-content: center;
-      }
-      body.print-payslip #payslipModal .no-print { display: none !important; }
-
       body.print-calendar * { visibility: hidden; }
       body.print-calendar #viewCalendar,
       body.print-calendar #viewCalendar * { visibility: visible; }
@@ -342,16 +352,27 @@
         background: #fff;
         border: none;
         box-shadow: none;
-        padding: 10px;
+        padding: 12px;
         width: 100%;
       }
-      body.print-calendar .no-print-cal,
-      body.print-calendar .top-scroll-wrap { display: none !important; }
+      body.print-calendar .no-print,
+      body.print-calendar .top-scroll { display: none !important; }
       body.print-calendar .table-wrap { overflow: visible !important; }
-      body.print-calendar .sticky-col { position: static !important; box-shadow: none !important; }
-      body.print-calendar table { font-size: 9px; width: 100%; }
-      body.print-calendar th,
-      body.print-calendar td { padding: 3px 2px; }
+      body.print-calendar th.sticky-col,
+      body.print-calendar td.sticky-col { position: static !important; box-shadow: none !important; }
+
+      body:not(.print-calendar) * { visibility: hidden; }
+      body:not(.print-calendar) #payslipModal,
+      body:not(.print-calendar) #payslipModal * { visibility: visible; }
+      body:not(.print-calendar) #payslipModal {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        display: flex !important;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      body:not(.print-calendar) #payslipModal .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -408,9 +429,7 @@
         <span><strong>UL</strong> = Unauthorized Leave</span>
         <span><strong>HOL</strong> = Weekly Off / Holiday</span>
       </div>
-      <div id="dailyTopScroll" class="top-scroll-wrap" aria-hidden="true">
-        <div id="dailyTopScrollInner" class="top-scroll-inner"></div>
-      </div>
+      <div id="dailyTopScroll" class="top-scroll"><div id="dailyTopScrollInner" class="top-scroll-inner"></div></div>
       <div id="dailyTableWrap" class="table-wrap">
         <table id="dailyTable">
           <thead>
@@ -419,8 +438,6 @@
               <th>Role</th>
               <th>Status</th>
               <th>Action</th>
-              <th>Paid Days</th>
-              <th>Unpaid</th>
               <th>Gross Salary</th>
               <th>Net Salary</th>
             </tr>
@@ -431,29 +448,31 @@
     </div>
 
     <div id="viewCalendar" class="card" style="display:none;">
-      <div id="calExportBar" class="cal-export-bar no-print-cal" style="display:none;">
-        <label class="cal-salary-toggle">
-          <input type="checkbox" id="includeCalSalaryChk" checked onchange="renderCalendar()" />
-          <span>Include Net Salary Column</span>
-        </label>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn btn-export-csv btn-sm" onclick="exportCalendarCSV()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download Calendar CSV
+      <div id="calAdminToolbar" class="export-toolbar no-print" style="display:none;">
+        <div class="export-toolbar-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Monthly Attendance Register Export (<span id="calExportMonthLabel"></span>)</span>
+        </div>
+        <div class="export-controls">
+          <label class="salary-toggle-pill">
+            <input type="checkbox" id="includeCalSalaryChk" checked onchange="renderCalendar()" />
+            <span>Include Net Salary Column</span>
+          </label>
+          <button class="btn btn-export-csv" onclick="exportCalendarCSV()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Download Calendar CSV</span>
           </button>
-          <button class="btn btn-export-pdf btn-sm" onclick="printCalendarPDF()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            Print / Save PDF
+          <button class="btn btn-export-pdf" onclick="printCalendarPDF()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            <span>Print / Save PDF</span>
           </button>
         </div>
       </div>
-      <div id="calPrintHeader" style="display:none; margin-bottom:8px;">
-        <strong style="font-size:1.05rem;">Daffodil Response Center — Monthly Attendance Register</strong>
-        <span id="calPrintMonthLabel" style="margin-left:10px; color:var(--muted); font-size:0.88rem;"></span>
+      <div id="calPrintHeader" style="display:none; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.15rem;">Daffodil Response Center — Monthly Attendance Register</h2>
+        <div id="calPrintSub" style="font-size:0.84rem; color:var(--muted);"></div>
       </div>
-      <div id="calTopScroll" class="top-scroll-wrap no-print-cal" aria-hidden="true">
-        <div id="calTopScrollInner" class="top-scroll-inner"></div>
-      </div>
+      <div id="calTopScroll" class="top-scroll"><div id="calTopScrollInner" class="top-scroll-inner"></div></div>
       <div id="calTableWrap" class="table-wrap">
         <table id="calendarTable"></table>
       </div>
@@ -570,7 +589,7 @@
       <div id="payslipContent"></div>
       <div class="modal-actions no-print">
         <button class="btn" onclick="closePayslipModal()">Close</button>
-        <button class="btn btn-primary" onclick="printPayslip()">Print / Save PDF</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
   </div>
@@ -773,6 +792,38 @@
       return Math.max(0, Math.round(emp.salary - deduction));
     }
 
+    function setupDualScroll(topId, innerId, wrapId, tableId) {
+      const top = document.getElementById(topId);
+      const inner = document.getElementById(innerId);
+      const wrap = document.getElementById(wrapId);
+      const tbl = document.getElementById(tableId);
+      if (!top || !inner || !wrap || !tbl) return;
+
+      const syncWidth = () => {
+        inner.style.width = tbl.scrollWidth + "px";
+        top.style.display = tbl.scrollWidth > wrap.clientWidth ? "block" : "none";
+      };
+
+      if (!top.dataset.bound) {
+        top.dataset.bound = "1";
+        let syncing = false;
+        top.addEventListener("scroll", () => {
+          if (syncing) return;
+          syncing = true;
+          wrap.scrollLeft = top.scrollLeft;
+          syncing = false;
+        });
+        wrap.addEventListener("scroll", () => {
+          if (syncing) return;
+          syncing = true;
+          top.scrollLeft = wrap.scrollLeft;
+          syncing = false;
+        });
+        window.addEventListener("resize", syncWidth);
+      }
+      requestAnimationFrame(syncWidth);
+    }
+
     function markPresent(empId) {
       const selDate = document.getElementById("selectedDate").value;
       const today = getTodayStr();
@@ -810,39 +861,6 @@
       renderAll();
     }
 
-    function bindTopScrollbar(topId, innerId, wrapId, tableId) {
-      const topEl = document.getElementById(topId);
-      const innerEl = document.getElementById(innerId);
-      const wrapEl = document.getElementById(wrapId);
-      const tblEl = document.getElementById(tableId);
-      if (!topEl || !innerEl || !wrapEl || !tblEl) return;
-
-      if (!topEl.dataset.bound) {
-        let syncing = false;
-        topEl.addEventListener("scroll", () => {
-          if (syncing) return;
-          syncing = true;
-          wrapEl.scrollLeft = topEl.scrollLeft;
-          syncing = false;
-        });
-        wrapEl.addEventListener("scroll", () => {
-          if (syncing) return;
-          syncing = true;
-          topEl.scrollLeft = wrapEl.scrollLeft;
-          syncing = false;
-        });
-        topEl.dataset.bound = "1";
-      }
-
-      requestAnimationFrame(() => {
-        const scrollW = tblEl.scrollWidth;
-        const clientW = wrapEl.clientWidth;
-        innerEl.style.width = scrollW + "px";
-        topEl.style.display = scrollW > clientW + 2 ? "block" : "none";
-        topEl.scrollLeft = wrapEl.scrollLeft;
-      });
-    }
-
     function renderDailyTable() {
       const selDate = document.getElementById("selectedDate").value;
       const selMonth = document.getElementById("selectedMonth").value;
@@ -865,7 +883,6 @@
 
       state.employees.forEach((emp) => {
         const rec = (state.attendance[selDate] || {})[emp.id];
-        const stats = getEmployeeMonthStats(emp.id, selMonth);
         const netSal = calcNetSalary(emp, selMonth);
 
         let statusHtml = `<span style="color:var(--muted);">—</span>`;
@@ -921,15 +938,13 @@
           <td>${emp.role}</td>
           <td>${statusHtml}</td>
           <td>${actionHtml}</td>
-          <td>${stats.paidDays}</td>
-          <td>${stats.unpaid}</td>
           <td>${baseSalHtml}</td>
           <td>${netSalHtml}</td>
         `;
         tbody.appendChild(tr);
       });
 
-      bindTopScrollbar("dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable");
+      setupDualScroll("dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable");
     }
 
     function renderCalendar() {
@@ -937,9 +952,12 @@
       const [y, m] = selMonth.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
       const tbl = document.getElementById("calendarTable");
-      const includeSal = isAdmin && document.getElementById("includeCalSalaryChk")?.checked;
 
-      document.getElementById("calPrintMonthLabel").textContent = `Month: ${selMonth}`;
+      const monthLbl = document.getElementById("calExportMonthLabel");
+      if (monthLbl) monthLbl.textContent = selMonth;
+
+      const chk = document.getElementById("includeCalSalaryChk");
+      const showNetSalary = isAdmin && chk && chk.checked;
 
       let headHtml = `<thead><tr><th class="sticky-col">Employee</th>`;
       for (let d = 1; d <= daysInMonth; d++) {
@@ -947,8 +965,8 @@
         const hol = isHolidayDate(ds);
         headHtml += `<th class="cal-cell ${hol ? "cal-hol" : ""}" title="${hol || ds}">${d}</th>`;
       }
-      if (includeSal) {
-        headHtml += `<th style="text-align:right; background:#eff6ff; color:#1e3a8a;">Net Salary</th>`;
+      if (showNetSalary) {
+        headHtml += `<th class="cal-sal-col">Net Salary</th>`;
       }
       headHtml += `</tr></thead>`;
 
@@ -968,16 +986,16 @@
             bodyHtml += `<td class="cal-cell" style="color:#cbd5e1;">·</td>`;
           }
         }
-        if (includeSal) {
+        if (showNetSalary) {
           const netSal = calcNetSalary(emp, selMonth);
-          bodyHtml += `<td style="text-align:right; font-weight:700; color:var(--green); background:#f8fafc;">৳${netSal.toLocaleString()}</td>`;
+          bodyHtml += `<td class="cal-sal-col">৳${netSal.toLocaleString()}</td>`;
         }
         bodyHtml += `</tr>`;
       });
       bodyHtml += `</tbody>`;
       tbl.innerHTML = headHtml + bodyHtml;
 
-      bindTopScrollbar("calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable");
+      setupDualScroll("calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable");
     }
 
     function exportCalendarCSV() {
@@ -985,17 +1003,17 @@
       const selMonth = document.getElementById("selectedMonth").value;
       const [y, m] = selMonth.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
-      const includeSal = Boolean(document.getElementById("includeCalSalaryChk")?.checked);
+      const includeSalary = Boolean(document.getElementById("includeCalSalaryChk")?.checked);
 
-      const header = ["Employee"];
+      const headers = ["Employee"];
       for (let d = 1; d <= daysInMonth; d++) {
-        header.push(String(d));
+        headers.push(String(d));
       }
-      if (includeSal) {
-        header.push("Net Salary (BDT)");
+      if (includeSalary) {
+        headers.push("Net Salary (BDT)");
       }
 
-      const rows = [header];
+      const rows = [headers];
       state.employees.forEach((emp) => {
         const row = [emp.name];
         for (let d = 1; d <= daysInMonth; d++) {
@@ -1010,38 +1028,38 @@
             row.push("");
           }
         }
-        if (includeSal) {
+        if (includeSalary) {
           row.push(calcNetSalary(emp, selMonth));
         }
         rows.push(row);
       });
 
-      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      const suffix = includeSal ? "with-salary" : "attendance-only";
+      const suffix = includeSalary ? "with-salary" : "attendance-only";
       a.download = `DRC-Monthly-Calendar-${selMonth}-${suffix}.csv`;
       a.click();
     }
 
     function printCalendarPDF() {
       if (!isAdmin) return;
-      document.getElementById("calPrintHeader").style.display = "block";
-      document.body.classList.add("print-calendar");
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("print-calendar");
-        document.getElementById("calPrintHeader").style.display = "none";
-      }, 300);
-    }
+      const selMonth = document.getElementById("selectedMonth").value;
+      const includeSalary = Boolean(document.getElementById("includeCalSalaryChk")?.checked);
+      const printHeader = document.getElementById("calPrintHeader");
+      const printSub = document.getElementById("calPrintSub");
 
-    function printPayslip() {
-      document.body.classList.add("print-payslip");
-      window.print();
+      printSub.textContent = `Month: ${selMonth} • Working Days: ${getWorkingDaysInMonth(selMonth)}${includeSalary ? " • Includes Net Payable Salary" : ""}`;
+      printHeader.style.display = "block";
+      document.body.classList.add("print-calendar");
+
       setTimeout(() => {
-        document.body.classList.remove("print-payslip");
-      }, 300);
+        window.print();
+        document.body.classList.remove("print-calendar");
+        printHeader.style.display = "none";
+      }, 60);
     }
 
     function renderHolidaysTab() {
@@ -1192,7 +1210,7 @@
 
     function updateRoleUI() {
       document.getElementById("roleBadge").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("calExportBar").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("calAdminToolbar").style.display = isAdmin ? "flex" : "none";
       document.getElementById("tabHolidaysBtn").style.display = isAdmin ? "inline-block" : "none";
       document.getElementById("tabAdminBtn").style.display = isAdmin ? "inline-block" : "none";
       document.getElementById("adminToggleBtn").textContent = isAdmin ? "Logout Admin" : "Admin Login";
@@ -1278,9 +1296,9 @@
       document.getElementById("tabAdminBtn").classList.toggle("active", tab === "admin");
 
       if (tab === "daily") {
-        bindTopScrollbar("dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable");
+        setupDualScroll("dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable");
       } else if (tab === "calendar") {
-        bindTopScrollbar("calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable");
+        setupDualScroll("calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable");
       }
     }
 
@@ -1316,11 +1334,6 @@
       }
     }
 
-    window.addEventListener("resize", () => {
-      bindTopScrollbar("dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable");
-      bindTopScrollbar("calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable");
-    });
-
     Object.assign(window, {
       markPresent,
       adminSetStatus,
@@ -1341,7 +1354,6 @@
       lockAllSalaries,
       openPayslip,
       closePayslipModal,
-      printPayslip,
       switchTab,
       onDateChange,
       onMonthChange,
