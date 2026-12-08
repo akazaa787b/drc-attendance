@@ -59,9 +59,6 @@
     .badge-sync-warn { background: #fef3c7; color: #92400e; }
     .badge-admin { background: #dbeafe; color: #1e40af; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
@@ -70,9 +67,12 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn:hover:not(:disabled) { background: #f8fafc; transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
@@ -81,28 +81,35 @@
     .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-    /* Beautiful Gradient Action Buttons for Exports */
-    .btn-export-excel {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #ffffff;
+    .btn-export-csv {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff;
       border: none;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
     }
-    .btn-export-excel:hover:not(:disabled) {
-      background: linear-gradient(135deg, #047857 0%, #059669 100%);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.38);
+    .btn-export-csv:hover:not(:disabled) {
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
       transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(5, 150, 105, 0.35);
     }
     .btn-export-pdf {
-      background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
-      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: #fff;
       border: none;
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
     }
     .btn-export-pdf:hover:not(:disabled) {
-      background: linear-gradient(135deg, #1e40af 0%, #4338ca 100%);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.38);
+      background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
       transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(79, 70, 229, 0.35);
     }
 
     .card {
@@ -177,25 +184,45 @@
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      margin-bottom: 14px;
       background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
       border: 1px solid #dbeafe;
       border-radius: 10px;
+      margin-bottom: 14px;
     }
     .cal-toolbar-title {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: #1e3a8a;
     }
     .cal-toolbar-sub {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
-    .cal-export-group {
+    .cal-export-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
+      gap: 10px;
+    }
+    .salary-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .salary-toggle-pill input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -287,36 +314,19 @@
     }
 
     @media print {
-      body.print-payslip * { visibility: hidden; }
+      body * { visibility: hidden; }
       body.print-payslip #payslipModal,
       body.print-payslip #payslipModal * { visibility: visible; }
-      body.print-payslip #payslipModal {
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        display: flex !important;
-        align-items: flex-start;
-        justify-content: center;
-      }
+      body.print-payslip #payslipModal { position: fixed; inset: 0; background: #fff; display: flex !important; align-items: flex-start; justify-content: center; }
       body.print-payslip #payslipModal .no-print { display: none !important; }
 
-      body.print-calendar * { visibility: hidden; }
       body.print-calendar #viewCalendar,
       body.print-calendar #viewCalendar * { visibility: visible; }
-      body.print-calendar #viewCalendar {
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        border: none;
-        box-shadow: none;
-        padding: 10px;
-        width: 100%;
-      }
+      body.print-calendar #viewCalendar { position: fixed; inset: 0; background: #fff; border: none; box-shadow: none; padding: 10px; width: 100%; }
       body.print-calendar #viewCalendar .no-print { display: none !important; }
-      body.print-calendar .table-wrap { overflow: visible !important; }
-      body.print-calendar #calendarTable { font-size: 9px !important; width: 100% !important; }
-      body.print-calendar #calendarTable th,
-      body.print-calendar #calendarTable td { padding: 3px 2px !important; min-width: 18px !important; }
+      body.print-calendar #viewCalendar table { font-size: 0.7rem; }
+      body.print-calendar #viewCalendar th,
+      body.print-calendar #viewCalendar td { padding: 3px 2px; min-width: 20px; }
     }
   </style>
 </head>
@@ -331,10 +341,6 @@
         <span id="syncBadge" class="badge badge-sync-warn">Connecting Cloud...</span>
         <span id="roleBadge" class="badge badge-admin" style="display:none;">Admin Mode</span>
         <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Hide My Salary</button>
-        <button id="exportBtn" class="btn btn-export-excel btn-sm" style="display:none;" onclick="exportCSV()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export Payroll CSV
-        </button>
         <button id="adminToggleBtn" class="btn" onclick="openAdminModal()">Admin Login</button>
       </div>
     </header>
@@ -397,19 +403,23 @@
     </div>
 
     <div id="viewCalendar" class="card" style="display:none;">
-      <div class="cal-toolbar">
+      <div id="calAdminToolbar" class="cal-toolbar no-print" style="display:none;">
         <div>
-          <div class="cal-toolbar-title">Monthly Attendance Register — <span id="calMonthLabel"></span></div>
-          <div class="cal-toolbar-sub">Full day-by-day attendance overview across all employees</div>
+          <div class="cal-toolbar-title">Monthly Attendance Register — <span id="calMonthTitle"></span></div>
+          <div class="cal-toolbar-sub">Export the full day-by-day attendance grid as CSV or PDF</div>
         </div>
-        <div id="calAdminActions" class="cal-export-group no-print" style="display:none;">
-          <button class="btn btn-export-excel btn-sm" onclick="exportCalendarCSV()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Export Calendar CSV
+        <div class="cal-export-controls">
+          <label class="salary-toggle-pill" title="Include or exclude the Net Salary column when downloading/printing">
+            <input type="checkbox" id="includeSalaryChk" checked onchange="renderCalendar()" />
+            <span>Include Net Salary Column</span>
+          </label>
+          <button class="btn btn-export-csv" onclick="exportCalendarCSV()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Calendar CSV
           </button>
-          <button class="btn btn-export-pdf btn-sm" onclick="printCalendarPDF()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            Print / Save Calendar PDF
+          <button class="btn btn-export-pdf" onclick="printCalendar()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF
           </button>
         </div>
       </div>
@@ -529,7 +539,7 @@
       <div id="payslipContent"></div>
       <div class="modal-actions no-print">
         <button class="btn" onclick="closePayslipModal()">Close</button>
-        <button class="btn btn-export-pdf" onclick="printPayslipPDF()">Print / Save PDF</button>
+        <button class="btn btn-primary" onclick="printPayslip()">Print / Save PDF</button>
       </div>
     </div>
   </div>
@@ -858,7 +868,10 @@
 
     function renderCalendar() {
       const selMonth = document.getElementById("selectedMonth").value;
-      document.getElementById("calMonthLabel").textContent = selMonth;
+      const monthTitleEl = document.getElementById("calMonthTitle");
+      if (monthTitleEl) monthTitleEl.textContent = selMonth;
+
+      const includeSal = isAdmin && document.getElementById("includeSalaryChk") && document.getElementById("includeSalaryChk").checked;
       const [y, m] = selMonth.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
       const tbl = document.getElementById("calendarTable");
@@ -868,6 +881,9 @@
         const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const hol = isHolidayDate(ds);
         headHtml += `<th class="cal-cell ${hol ? "cal-hol" : ""}" title="${hol || ds}">${d}</th>`;
+      }
+      if (includeSal) {
+        headHtml += `<th style="text-align:right;">Net Salary</th>`;
       }
       headHtml += `</tr></thead>`;
 
@@ -887,6 +903,10 @@
             bodyHtml += `<td class="cal-cell" style="color:#cbd5e1;">·</td>`;
           }
         }
+        if (includeSal) {
+          const netSal = calcNetSalary(emp, selMonth);
+          bodyHtml += `<td style="text-align:right; font-weight:700; color:var(--green);">৳${netSal.toLocaleString()}</td>`;
+        }
         bodyHtml += `</tr>`;
       });
       bodyHtml += `</tbody>`;
@@ -896,18 +916,21 @@
     function exportCalendarCSV() {
       if (!isAdmin) return;
       const selMonth = document.getElementById("selectedMonth").value;
+      const includeSal = document.getElementById("includeSalaryChk") && document.getElementById("includeSalaryChk").checked;
       const [y, m] = selMonth.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
 
-      const header = ["Employee", "Role"];
+      const header = ["Employee"];
       for (let d = 1; d <= daysInMonth; d++) {
         header.push(`${selMonth}-${String(d).padStart(2, "0")}`);
       }
-      header.push("Paid Days", "Unpaid Days");
+      if (includeSal) {
+        header.push("Net Salary (BDT)");
+      }
 
       const rows = [header];
       state.employees.forEach((emp) => {
-        const row = [emp.name, emp.role];
+        const row = [emp.name];
         for (let d = 1; d <= daysInMonth; d++) {
           const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           const hol = isHolidayDate(ds);
@@ -920,32 +943,35 @@
             row.push("");
           }
         }
-        const stats = getEmployeeMonthStats(emp.id, selMonth);
-        row.push(stats.paidDays, stats.unpaid);
+        if (includeSal) {
+          row.push(calcNetSalary(emp, selMonth));
+        }
         rows.push(row);
       });
 
-      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `DRC-Monthly-Calendar-${selMonth}.csv`;
+      const suffix = includeSal ? "with-salary" : "attendance-only";
+      a.download = `DRC-Monthly-Calendar-${selMonth}-${suffix}.csv`;
       a.click();
     }
 
-    function printCalendarPDF() {
+    function printCalendar() {
       if (!isAdmin) return;
       document.body.classList.remove("print-payslip");
       document.body.classList.add("print-calendar");
       window.print();
-      setTimeout(() => document.body.classList.remove("print-calendar"), 500);
+      document.body.classList.remove("print-calendar");
     }
 
-    function printPayslipPDF() {
+    function printPayslip() {
       document.body.classList.remove("print-calendar");
       document.body.classList.add("print-payslip");
       window.print();
-      setTimeout(() => document.body.classList.remove("print-payslip"), 500);
+      document.body.classList.remove("print-payslip");
     }
 
     function renderHolidaysTab() {
@@ -1096,8 +1122,7 @@
 
     function updateRoleUI() {
       document.getElementById("roleBadge").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("exportBtn").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("calAdminActions").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("calAdminToolbar").style.display = isAdmin ? "flex" : "none";
       document.getElementById("tabHolidaysBtn").style.display = isAdmin ? "inline-block" : "none";
       document.getElementById("tabAdminBtn").style.display = isAdmin ? "inline-block" : "none";
       document.getElementById("adminToggleBtn").textContent = isAdmin ? "Logout Admin" : "Admin Login";
@@ -1205,24 +1230,6 @@
       renderAll();
     }
 
-    function exportCSV() {
-      if (!isAdmin) return;
-      const selMonth = document.getElementById("selectedMonth").value;
-      const working = getWorkingDaysInMonth(selMonth);
-      let rows = [["Employee", "Role", "Month", "Working Days", "Paid Days", "Unpaid Days", "Monthly Salary (BDT)", "Net Payable (BDT)"]];
-      state.employees.forEach((emp) => {
-        const s = getEmployeeMonthStats(emp.id, selMonth);
-        const net = calcNetSalary(emp, selMonth);
-        rows.push([emp.name, emp.role, selMonth, working, s.paidDays, s.unpaid, emp.salary, net]);
-      });
-      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `DRC-Attendance-Payroll-${selMonth}.csv`;
-      a.click();
-    }
-
     function renderAll() {
       updateRoleUI();
       renderDailyTable();
@@ -1253,14 +1260,13 @@
       lockAllSalaries,
       openPayslip,
       closePayslipModal,
-      printPayslipPDF,
       switchTab,
       onDateChange,
       onMonthChange,
       jumpToToday,
-      exportCSV,
       exportCalendarCSV,
-      printCalendarPDF
+      printCalendar,
+      printPayslip
     });
 
     (function init() {
