@@ -438,7 +438,7 @@
         <p>Daily Check-In, Monthly Attendance Register &amp; Salary Sheet</p>
       </div>
       <div class="header-actions">
-        <span id="syncBadge" class="badge badge-sync-ok">Local Storage Ready</span>
+        <span id="syncBadge" class="badge badge-sync-warn">Paste Firebase Config</span>
         <span id="roleBadge" class="badge badge-admin" style="display:none;">Admin Mode</span>
         <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Lock My Access</button>
         <button id="adminToggleBtn" class="btn" onclick="openAdminModal()">Admin Login</button>
@@ -709,12 +709,12 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT.firebasestorage.app",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
     };
 
     const STORAGE_KEY = "drc_attendance_state_v22";
@@ -806,8 +806,8 @@
     }
 
     function initCloud() {
-      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
-        setSyncBadge(true, "Local Storage Ready");
+      if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("PASTE_") || !FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId.startsWith("PASTE_")) {
+        setSyncBadge(false, "Paste Firebase Config");
         return;
       }
 
