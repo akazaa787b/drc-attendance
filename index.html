@@ -1229,7 +1229,7 @@
         return;
       }
 
-      // Replace with your SMS gateway / Firebase Phone Auth call for live SMS delivery
+      // Replace with your backend SMS API / Firebase Phone Auth call for live SMS delivery
       pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
       pendingOtpPhone = digits;
       pendingOtpExpires = Date.now() + 5 * 60 * 1000;
