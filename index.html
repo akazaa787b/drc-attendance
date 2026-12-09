@@ -80,17 +80,6 @@
     .btn-success:hover:not(:disabled) { background: #15803d; }
     .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
     .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
-    .link-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--primary);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .link-btn:hover { color: var(--primary-hover); }
 
     .btn-export-csv {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
@@ -130,7 +119,7 @@
     }
     .control-group { display: flex; flex-direction: column; gap: 4px; }
     .control-group label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    input[type="date"], input[type="month"], input[type="text"], input[type="number"], input[type="password"], input[type="time"], input[type="tel"], select {
+    input[type="date"], input[type="month"], input[type="text"], input[type="number"], input[type="password"], input[type="time"], select {
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -340,15 +329,6 @@
     .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
     .form-row label { font-size: 0.82rem; font-weight: 600; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .otp-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      margin-bottom: 12px;
-    }
 
     footer {
       text-align: center;
@@ -420,3 +400,1259 @@
           <span id="dayBanner" class="badge" style="display:none; background:#ede9fe; color:#5b21b6;"></span>
           <div class="stat-pill">Working Days: <span id="workingDaysVal">0</span></div>
           <div class="stat-pill">Office Start: <span id="officeHoursLabel">10:00 AM</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="tabDailyBtn" class="tab active" onclick="switchTab('daily')">Daily Sheet &amp; Payroll</button>
+      <button id="tabCalBtn" class="tab" onclick="switchTab('calendar')">Monthly Calendar</button>
+      <button id="tabHolidaysBtn" class="tab" style="display:none;" onclick="switchTab('holidays')">Weekend &amp; Holidays</button>
+      <button id="tabAdminBtn" class="tab" style="display:none;" onclick="switchTab('admin')">Admin Settings &amp; Roster</button>
+    </div>
+
+    <div id="viewDaily" class="card">
+      <div class="legend">
+        <span><strong>P</strong> = Present</span>
+        <span><strong>AL</strong> = Approved Leave (Paid)</span>
+        <span><strong>PL</strong> = Paid Leave</span>
+        <span><strong>HD</strong> = Half Day</span>
+        <span><strong>UP</strong> = Unpaid Leave</span>
+        <span><strong>UL</strong> = Unauthorized Leave</span>
+        <span><strong>HOL</strong> = Weekly Off / Holiday</span>
+      </div>
+      <div id="dailyTableWrap" class="table-wrap">
+        <table id="dailyTable">
+          <thead>
+            <tr>
+              <th class="sticky-col">Employee</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Action</th>
+              <th>Gross Salary</th>
+              <th>Net Salary</th>
+            </tr>
+          </thead>
+          <tbody id="dailyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="viewCalendar" class="card" style="display:none;">
+      <div id="calAdminToolbar" class="cal-toolbar no-print" style="display:none;">
+        <div class="cal-toolbar-title">Monthly Attendance &amp; Payroll Register</div>
+        <div class="cal-export-controls">
+          <label class="salary-toggle-label">
+            <input type="checkbox" id="includeSalaryChk" checked onchange="renderCalendar()" />
+            <span>Include Net Salary Column</span>
+          </label>
+          <button class="btn btn-sm btn-export-csv" onclick="exportCalendarCSV()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Calendar CSV
+          </button>
+          <button class="btn btn-sm btn-export-pdf" onclick="printCalendarPDF()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+      <div id="calTableWrap" class="table-wrap">
+        <table id="calendarTable"></table>
+      </div>
+    </div>
+
+    <div id="viewHolidays" class="card" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Recurring Weekly Off-Days</h3>
+          <div id="weeklyOffCheckboxes" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+          <button class="btn btn-primary" onclick="saveWeeklyOffs()">Save Weekly Off-Days</button>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Specific Holiday Dates</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <input type="date" id="holidayDateInput" />
+            <input type="text" id="holidayTitleInput" placeholder="Holiday title (e.g., Eid Holiday)" />
+            <button class="btn btn-primary" onclick="addOrUpdateHoliday()">Add Holiday</button>
+          </div>
+          <div id="customHolidaysList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewAdmin" class="card" style="display:none;">
+    <div id="viewAdmin" class="card" style="display:none;">
+      <div id="pinResetAlerts" style="display:none; background:#fef3c7; border:1px solid #f59e0b; padding:12px 14px; border-radius:10px; margin-bottom:16px;"></div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div>
+          <h3 style="margin-top:0;">Office Hours</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="control-group">
+              <label>Start Time</label>
+              <input type="time" id="cfgStartTime" value="10:00" />
+            </div>
+            <button class="btn btn-primary" onclick="saveOfficeConfig()">Save Hours</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Admin Login &amp; Recovery Code</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="control-group">
+              <label>Username</label>
+              <input type="text" id="cfgAdminUser" />
+            </div>
+            <div class="control-group">
+              <label>New Password</label>
+              <input type="password" id="cfgAdminPass" placeholder="New password" />
+            </div>
+            <div class="control-group">
+              <label>Recovery Code</label>
+              <input type="text" id="cfgRecoveryCode" placeholder="DRC-RECOVER-2026" />
+            </div>
+            <button class="btn btn-primary" onclick="saveAdminCredentials()">Update Login</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div>
+          <h3 style="margin-top:0;">Office Hours</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="control-group">
+              <label>Start Time</label>
+              <input type="time" id="cfgStartTime" value="10:00" />
+            </div>
+            <button class="btn btn-primary" onclick="saveOfficeConfig()">Save Hours</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Admin Login Credentials</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="control-group">
+              <label>Username</label>
+              <input type="text" id="cfgAdminUser" />
+            </div>
+            <div class="control-group">
+              <label>New Password</label>
+              <input type="password" id="cfgAdminPass" placeholder="New password" />
+            </div>
+            <button class="btn btn-primary" onclick="saveAdminCredentials()">Update Login</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Employee Roster &amp; Salary PINs</h3>
+        <button class="btn btn-success btn-sm" onclick="addEmployee()">+ Add Employee</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Monthly Salary (BDT)</th>
+              <th>Salary PIN</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody id="rosterTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      Created by John Smith • Daffodil Response Center
+    </footer>
+  </div>
+
+  <div id="floatScroll" class="float-scroll"><div id="floatScrollInner" class="float-scroll-inner"></div></div>
+
+   <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="adminLoginSection">
+        <h3>Admin Login</h3>
+        <div class="form-row">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="admin" />
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <a href="javascript:void(0)" onclick="toggleAdminForgot(true)" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;">Forgot Password?</a>
+        </div>
+        <div id="loginError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid username or password.</div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeAdminModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitAdminLogin()">Login</button>
+        </div>
+      </div>
+
+      <div id="adminForgotSection" style="display:none;">
+        <h3>Reset Admin Password</h3>
+        <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Enter your Admin Security Recovery Code to set a new username and password.</p>
+        <div class="form-row">
+          <label>Security Recovery Code</label>
+          <input type="text" id="recoverCodeInput" placeholder="e.g., DRC-RECOVER-2026" />
+        </div>
+        <div class="form-row">
+          <label>New Admin Username</label>
+          <input type="text" id="recoverNewUser" placeholder="admin" />
+        </div>
+        <div class="form-row">
+          <label>New Admin Password</label>
+          <input type="password" id="recoverNewPass" placeholder="New password" />
+        </div>
+        <div id="recoverError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid recovery code or empty fields.</div>
+        <div class="modal-actions">
+          <button class="btn" onclick="toggleAdminForgot(false)">Back to Login</button>
+          <button class="btn btn-primary" onclick="submitAdminRecovery()">Reset &amp; Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="pinVerifySection">
+        <h3 id="pinModalTitle">Verify Personal PIN</h3>
+        <p id="pinModalSubtitle" style="font-size:0.83rem; color:var(--muted); margin-top:-4px; margin-bottom:12px;"></p>
+        <div class="form-row">
+          <label id="pinInputLabel">Enter Your Personal PIN</label>
+          <input type="password" id="pinInput" maxlength="8" placeholder="4-digit PIN" onkeydown="if(event.key==='Enter') submitPin()" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <a href="javascript:void(0)" onclick="togglePinForgot(true)" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;">Forgot PIN?</a>
+        </div>
+        <div id="pinError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Incorrect PIN. Please try again.</div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closePinModal()">Cancel</button>
+          <button id="pinSubmitBtn" class="btn btn-primary" onclick="submitPin()">Verify</button>
+        </div>
+      </div>
+
+      <div id="pinForgotSection" style="display:none;">
+        <h3 id="pinForgotTitle">Forgot Personal PIN</h3>
+        <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Send a reset alert to Admin, or have an Admin enter the Admin Password below to reset your PIN immediately.</p>
+        <div style="background:#f8fafc; border:1px solid var(--border); padding:10px; border-radius:8px; margin-bottom:12px;">
+          <button class="btn btn-sm" style="width:100%; justify-content:center;" onclick="requestPinResetAlert()">Notify Admin to Reset My PIN</button>
+          <div id="pinAlertSentMsg" style="display:none; color:var(--green); font-size:0.8rem; font-weight:600; margin-top:6px;">✓ Reset request sent to Admin!</div>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="form-row">
+            <label>Admin Password (Instant Reset)</label>
+            <input type="password" id="empResetAdminPass" placeholder="Admin password" />
+          </div>
+          <div class="form-row">
+            <label>New Personal PIN (4–8 digits)</label>
+            <input type="text" id="empResetNewPin" maxlength="8" placeholder="e.g., 4567" />
+          </div>
+          <div id="empResetError" style="display:none; color:var(--red); font-size:0.82rem; font-weight:600;">Invalid Admin password or PIN (min 4 characters).</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="togglePinForgot(false)">Back</button>
+          <button class="btn btn-success" onclick="submitEmpPinReset()">Set New PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+    <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="adminLoginSection">
+        <h3>Admin Login</h3>
+        <div class="form-row">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="admin" />
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <a href="javascript:void(0)" onclick="toggleAdminForgot(true)" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;">Forgot Password?</a>
+        </div>
+        <div id="loginError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid username or password.</div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeAdminModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitAdminLogin()">Login</button>
+        </div>
+      </div>
+
+      <div id="adminForgotSection" style="display:none;">
+        <h3>Reset Admin Password</h3>
+        <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Enter your Admin Security Recovery Code to set a new username and password.</p>
+        <div class="form-row">
+          <label>Security Recovery Code</label>
+          <input type="text" id="recoverCodeInput" placeholder="e.g., DRC-RECOVER-2026" />
+        </div>
+        <div class="form-row">
+          <label>New Admin Username</label>
+          <input type="text" id="recoverNewUser" placeholder="admin" />
+        </div>
+        <div class="form-row">
+          <label>New Admin Password</label>
+          <input type="password" id="recoverNewPass" placeholder="New password" />
+        </div>
+        <div id="recoverError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid recovery code or empty fields.</div>
+        <div class="modal-actions">
+          <button class="btn" onclick="toggleAdminForgot(false)">Back to Login</button>
+          <button class="btn btn-primary" onclick="submitAdminRecovery()">Reset &amp; Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="pinVerifySection">
+        <h3 id="pinModalTitle">Verify Personal PIN</h3>
+        <p id="pinModalSubtitle" style="font-size:0.83rem; color:var(--muted); margin-top:-4px; margin-bottom:12px;"></p>
+        <div class="form-row">
+          <label id="pinInputLabel">Enter Your Personal PIN</label>
+          <input type="password" id="pinInput" maxlength="8" placeholder="4-digit PIN" onkeydown="if(event.key==='Enter') submitPin()" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <a href="javascript:void(0)" onclick="togglePinForgot(true)" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;">Forgot PIN?</a>
+        </div>
+        <div id="pinError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Incorrect PIN. Please try again.</div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closePinModal()">Cancel</button>
+          <button id="pinSubmitBtn" class="btn btn-primary" onclick="submitPin()">Verify</button>
+        </div>
+      </div>
+
+      <div id="pinForgotSection" style="display:none;">
+        <h3 id="pinForgotTitle">Forgot Personal PIN</h3>
+        <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Send a reset alert to Admin, or have an Admin enter the Admin Password below to reset your PIN immediately.</p>
+        <div style="background:#f8fafc; border:1px solid var(--border); padding:10px; border-radius:8px; margin-bottom:12px;">
+          <button class="btn btn-sm" style="width:100%; justify-content:center;" onclick="requestPinResetAlert()">Notify Admin to Reset My PIN</button>
+          <div id="pinAlertSentMsg" style="display:none; color:var(--green); font-size:0.8rem; font-weight:600; margin-top:6px;">✓ Reset request sent to Admin!</div>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="form-row">
+            <label>Admin Password (Instant Reset)</label>
+            <input type="password" id="empResetAdminPass" placeholder="Admin password" />
+          </div>
+          <div class="form-row">
+            <label>New Personal PIN (4–8 digits)</label>
+            <input type="text" id="empResetNewPin" maxlength="8" placeholder="e.g., 4567" />
+          </div>
+          <div id="empResetError" style="display:none; color:var(--red); font-size:0.82rem; font-weight:600;">Invalid Admin password or PIN (min 4 characters).</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="togglePinForgot(false)">Back</button>
+          <button class="btn btn-success" onclick="submitEmpPinReset()">Set New PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="payslipModal" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div id="payslipContent"></div>
+      <div class="modal-actions no-print">
+        <button class="btn" onclick="closePayslipModal()">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD-DRC-ATTENDANCE-PLACEHOLDER",
+      authDomain: "drc-attendance.firebaseapp.com",
+      projectId: "drc-attendance",
+      storageBucket: "drc-attendance.appspot.com",
+      messagingSenderId: "104859201928",
+      appId: "1:104859201928:web:drcattendance2026"
+    };
+
+    const STORAGE_KEY = "drc_attendance_state_v22";
+    const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    let state = {
+      adminUser: "admin",
+      adminPass: "drc2026",
+      officeStart: "10:00",
+      weeklyOffDays: [0],
+      customHolidays: {},
+      employees: [
+        { id: "emp1", name: "Ariful Islam", role: "Response Coordinator", salary: 35000, pin: "1111" },
+        { id: "emp2", name: "Nusrat Jahan", role: "Support Specialist", salary: 28000, pin: "2222" },
+        { id: "emp3", name: "Tanvir Ahmed", role: "Operations Officer", salary: 30000, pin: "3333" }
+      ],
+      attendance: {}
+    };
+
+    let isAdmin = false;
+    let unlockedEmpIds = new Set();
+    let activePinEmpId = null;
+    let db = null;
+    let docRef = null;
+    let isRemoteUpdate = false;
+
+    function normalizeState(raw) {
+      const merged = Object.assign({}, state, raw || {});
+      if (raw && raw.adminCreds) {
+        if (!raw.adminUser && raw.adminCreds.user) merged.adminUser = raw.adminCreds.user;
+        if (!raw.adminPass && raw.adminCreds.pass) merged.adminPass = raw.adminCreds.pass;
+      }
+      merged.adminCreds = { user: merged.adminUser, pass: merged.adminPass };
+      merged.weeklyOffDays = Array.isArray(merged.weeklyOffDays) ? merged.weeklyOffDays : [0];
+      merged.customHolidays = merged.customHolidays || {};
+      merged.employees = Array.isArray(merged.employees) && merged.employees.length ? merged.employees : state.employees;
+      merged.attendance = merged.attendance || {};
+      return merged;
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTime12(dateObj) {
+      let h = dateObj.getHours();
+      const m = String(dateObj.getMinutes()).padStart(2, "0");
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, "0")}:${m} ${ampm}`;
+    }
+
+    function formatStart12(hhmm) {
+      const [hh, mm] = (hhmm || "10:00").split(":").map(Number);
+      const ampm = hh >= 12 ? "PM" : "AM";
+      const h12 = hh % 12 || 12;
+      return `${String(h12).padStart(2, "0")}:${String(mm).padStart(2, "0")} ${ampm}`;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = normalizeState(JSON.parse(raw));
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      state.adminCreds = { user: state.adminUser, pass: state.adminPass };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (docRef && !isRemoteUpdate) {
+        setDoc(docRef, state).catch(() => {});
+      }
+    }
+
+    function setSyncBadge(isLive, text) {
+      const b = document.getElementById("syncBadge");
+      if (!b) return;
+      b.className = isLive ? "badge badge-sync-ok" : "badge badge-sync-warn";
+      b.textContent = text;
+    }
+
+    function initCloud() {
+      let settled = false;
+      const timeout = setTimeout(() => {
+        if (!settled) setSyncBadge(false, "Local Mode");
+      }, 5000);
+
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        docRef = doc(db, "drc_portal", "main_sheet");
+
+        onSnapshot(docRef, (snap) => {
+          settled = true;
+          clearTimeout(timeout);
+          setSyncBadge(true, "Live Cloud Sync");
+          if (snap.exists()) {
+            isRemoteUpdate = true;
+            state = normalizeState(snap.data());
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+            isRemoteUpdate = false;
+          } else {
+            saveState();
+          }
+        }, () => {
+          settled = true;
+          clearTimeout(timeout);
+          setSyncBadge(false, "Local Mode");
+        });
+      } catch (e) {
+        settled = true;
+        clearTimeout(timeout);
+        setSyncBadge(false, "Local Mode");
+      }
+    }
+
+    function isHolidayDate(dateStr) {
+      if (state.customHolidays && state.customHolidays[dateStr]) {
+        return state.customHolidays[dateStr];
+      }
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dow = dt.getDay();
+      if ((state.weeklyOffDays || [0]).includes(dow)) {
+        return DAYS_OF_WEEK[dow] + " Off";
+      }
+      return null;
+    }
+
+    function getWorkingDaysInMonth(monthStr) {
+      const [y, m] = monthStr.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      let working = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        if (!isHolidayDate(ds)) working++;
+      }
+      return working;
+    }
+
+    function getEmployeeMonthStats(empId, monthStr) {
+      const [y, m] = monthStr.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      let present = 0;
+      let paidLeave = 0;
+      let halfDays = 0;
+      let unpaid = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        if (isHolidayDate(ds)) continue;
+        const rec = (state.attendance[ds] || {})[empId];
+        if (!rec || !rec.status) continue;
+        const st = rec.status;
+        if (st === "P") {
+          present += 1;
+        } else if (st === "AL" || st === "PL") {
+          paidLeave += 1;
+        } else if (st === "HD") {
+          halfDays += 0.5;
+          unpaid += 0.5;
+        } else if (st === "UP" || st === "UL") {
+          unpaid += 1;
+        }
+      }
+      const paidDays = present + paidLeave + halfDays;
+      return { present, paidLeave, halfDays, unpaid, paidDays };
+    }
+
+    function calcNetSalary(emp, monthStr) {
+      const workingDays = getWorkingDaysInMonth(monthStr);
+      if (workingDays <= 0) return emp.salary;
+      const stats = getEmployeeMonthStats(emp.id, monthStr);
+      const dailyRate = emp.salary / workingDays;
+      const deduction = Math.round(dailyRate * stats.unpaid);
+      return Math.max(0, Math.round(emp.salary - deduction));
+    }
+
+    function markPresent(empId) {
+      const selDate = document.getElementById("selectedDate").value;
+      const today = getTodayStr();
+      if (!isAdmin && selDate !== today) return;
+
+      if (!state.attendance[selDate]) state.attendance[selDate] = {};
+      const existing = state.attendance[selDate][empId];
+      if (!isAdmin && existing && existing.status) return;
+
+      const now = new Date();
+      state.attendance[selDate][empId] = {
+        status: "P",
+        time: formatTime12(now),
+        byAdmin: isAdmin
+      };
+      saveState();
+      renderAll();
+    }
+
+    function adminSetStatus(empId, val) {
+      if (!isAdmin) return;
+      const selDate = document.getElementById("selectedDate").value;
+      if (!state.attendance[selDate]) state.attendance[selDate] = {};
+      if (!val) {
+        delete state.attendance[selDate][empId];
+      } else {
+        const prev = state.attendance[selDate][empId] || {};
+        state.attendance[selDate][empId] = {
+          status: val,
+          time: val === "P" ? (prev.time || formatTime12(new Date())) : "",
+          byAdmin: true
+        };
+      }
+      saveState();
+      renderAll();
+    }
+
+    function syncTopScrollbars() {
+      const pairs = [
+        ["dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable"],
+        ["calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable"]
+      ];
+      pairs.forEach(([topId, innerId, wrapId, tableId]) => {
+        const topEl = document.getElementById(topId);
+        const innerEl = document.getElementById(innerId);
+        const wrapEl = document.getElementById(wrapId);
+        const tableEl = document.getElementById(tableId);
+        if (!topEl || !innerEl || !wrapEl || !tableEl) return;
+
+        innerEl.style.width = tableEl.scrollWidth + "px";
+
+        if (!topEl.dataset.bound) {
+          topEl.dataset.bound = "1";
+          let syncing = false;
+          topEl.addEventListener("scroll", () => {
+            if (syncing) return;
+            syncing = true;
+            wrapEl.scrollLeft = topEl.scrollLeft;
+            syncing = false;
+          });
+          wrapEl.addEventListener("scroll", () => {
+            if (syncing) return;
+            syncing = true;
+            topEl.scrollLeft = wrapEl.scrollLeft;
+            syncing = false;
+          });
+        }
+      });
+      updateFloatingScrollbar();
+    }
+
+    function renderDailyTable() {
+      const selDate = document.getElementById("selectedDate").value;
+      const selMonth = document.getElementById("selectedMonth").value;
+      const today = getTodayStr();
+      const holLabel = isHolidayDate(selDate);
+
+      const banner = document.getElementById("dayBanner");
+      if (holLabel) {
+        banner.style.display = "inline-block";
+        banner.textContent = "Holiday: " + holLabel;
+      } else {
+        banner.style.display = "none";
+      }
+
+      document.getElementById("workingDaysVal").textContent = getWorkingDaysInMonth(selMonth);
+      document.getElementById("officeHoursLabel").textContent = formatStart12(state.officeStart);
+
+      const tbody = document.getElementById("dailyTableBody");
+      tbody.innerHTML = "";
+
+      state.employees.forEach((emp) => {
+        const rec = (state.attendance[selDate] || {})[emp.id];
+        const netSal = calcNetSalary(emp, selMonth);
+
+        let statusHtml = `<span style="color:var(--muted);">—</span>`;
+        if (rec && rec.status) {
+          statusHtml = `<span class="code-badge c-${rec.status}">${rec.status}</span>`;
+          if (rec.time) statusHtml += `<span class="time-tag">⏰ ${rec.time}</span>`;
+        } else if (holLabel) {
+          statusHtml = `<span class="code-badge c-HOL">HOL</span>`;
+        }
+
+        let actionHtml = "";
+        if (isAdmin) {
+          const cur = rec ? rec.status : "";
+          actionHtml = `
+            <select onchange="adminSetStatus('${emp.id}', this.value)">
+              <option value="" ${cur === "" ? "selected" : ""}>-- Clear --</option>
+              <option value="P" ${cur === "P" ? "selected" : ""}>P (Present)</option>
+              <option value="AL" ${cur === "AL" ? "selected" : ""}>AL (Approved Leave)</option>
+              <option value="PL" ${cur === "PL" ? "selected" : ""}>PL (Paid Leave)</option>
+              <option value="HD" ${cur === "HD" ? "selected" : ""}>HD (Half Day)</option>
+              <option value="UP" ${cur === "UP" ? "selected" : ""}>UP (Unpaid Leave)</option>
+              <option value="UL" ${cur === "UL" ? "selected" : ""}>UL (Unauthorized Leave)</option>
+            </select>
+          `;
+        } else {
+          if (rec && rec.byAdmin) {
+            actionHtml = `<span class="locked-note">🔒 Set by Admin (${rec.status})</span>`;
+          } else if (rec && rec.status) {
+            actionHtml = `<span class="locked-note">✓ Checked In</span>`;
+          } else if (holLabel) {
+            actionHtml = `<span class="locked-note">${holLabel}</span>`;
+          } else if (selDate !== today) {
+            actionHtml = `<span class="locked-note">Past/Future Date — View Only</span>`;
+          } else {
+            actionHtml = `<button class="btn btn-success btn-sm" onclick="markPresent('${emp.id}')">Mark Present (✓)</button>`;
+          }
+        }
+
+        const canSeeSal = isAdmin || unlockedEmpIds.has(emp.id);
+        let baseSalHtml = "";
+        let netSalHtml = "";
+        if (canSeeSal) {
+          baseSalHtml = `৳${Number(emp.salary).toLocaleString()}`;
+          netSalHtml = `<strong>৳${netSal.toLocaleString()}</strong> <button class="btn btn-sm" style="margin-left:6px;" onclick="openPayslip('${emp.id}')">Payslip</button>`;
+        } else {
+          baseSalHtml = `<button class="btn btn-sm" onclick="openPinModal('${emp.id}')">🔒 Enter PIN</button>`;
+          netSalHtml = `<span style="color:var(--muted);">Locked</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="sticky-col"><strong>${emp.name}</strong></td>
+          <td>${emp.role}</td>
+          <td>${statusHtml}</td>
+          <td>${actionHtml}</td>
+          <td>${baseSalHtml}</td>
+          <td>${netSalHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      setTimeout(syncTopScrollbars, 0);
+    }
+
+    function renderCalendar() {
+      const selMonth = document.getElementById("selectedMonth").value;
+      const [y, m] = selMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const tbl = document.getElementById("calendarTable");
+      const salChk = document.getElementById("includeSalaryChk");
+      const showSalaryCol = isAdmin && salChk && salChk.checked;
+
+      let headHtml = `<thead><tr><th class="sticky-col">Employee</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const hol = isHolidayDate(ds);
+        headHtml += `<th class="cal-cell ${hol ? "cal-hol" : ""}" title="${hol || ds}">${d}</th>`;
+      }
+      if (showSalaryCol) {
+        headHtml += `<th style="background:#ecfdf5; color:#065f46;">Net Salary</th>`;
+      }
+      headHtml += `</tr></thead>`;
+
+      let bodyHtml = `<tbody>`;
+      state.employees.forEach((emp) => {
+        bodyHtml += `<tr><td class="sticky-col"><strong>${emp.name}</strong></td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const hol = isHolidayDate(ds);
+          const rec = (state.attendance[ds] || {})[emp.id];
+          if (rec && rec.status) {
+            const tip = `${rec.status}${rec.time ? " at " + rec.time : ""}`;
+            bodyHtml += `<td class="cal-cell" title="${tip}"><span class="code-badge c-${rec.status}">${rec.status}</span></td>`;
+          } else if (hol) {
+            bodyHtml += `<td class="cal-cell cal-hol" title="${hol}">HOL</td>`;
+          } else {
+            bodyHtml += `<td class="cal-cell" style="color:#cbd5e1;">·</td>`;
+          }
+        }
+        if (showSalaryCol) {
+          const netSal = calcNetSalary(emp, selMonth);
+          bodyHtml += `<td style="background:#f0fdf4; font-weight:700; color:#166534;">৳${netSal.toLocaleString()}</td>`;
+        }
+        bodyHtml += `</tr>`;
+      });
+      bodyHtml += `</tbody>`;
+      tbl.innerHTML = headHtml + bodyHtml;
+      setTimeout(syncTopScrollbars, 0);
+    }
+
+    function renderHolidaysTab() {
+      const box = document.getElementById("weeklyOffCheckboxes");
+      box.innerHTML = "";
+      DAYS_OF_WEEK.forEach((dayName, idx) => {
+        const checked = (state.weeklyOffDays || [0]).includes(idx) ? "checked" : "";
+        box.innerHTML += `
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem;">
+            <input type="checkbox" class="wk-off-chk" value="${idx}" ${checked} />
+            <span>${dayName}</span>
+          </label>
+        `;
+      });
+
+      const list = document.getElementById("customHolidaysList");
+      const entries = Object.entries(state.customHolidays || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      if (!entries.length) {
+        list.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">No manual holiday dates added yet.</p>`;
+        return;
+      }
+      list.innerHTML = entries.map(([dt, title]) => `
+        <div class="holiday-item">
+          <div><strong>${dt}</strong> — ${title}</div>
+          <button class="btn btn-danger btn-sm" onclick="removeHoliday('${dt}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function saveWeeklyOffs() {
+      const chks = document.querySelectorAll(".wk-off-chk:checked");
+      state.weeklyOffDays = Array.from(chks).map((c) => Number(c.value));
+      saveState();
+      renderAll();
+      alert("Weekly off-days saved.");
+    }
+
+    function addOrUpdateHoliday() {
+      const dt = document.getElementById("holidayDateInput").value;
+      const title = document.getElementById("holidayTitleInput").value.trim() || "Office Holiday";
+      if (!dt) return alert("Please pick a date.");
+      if (!state.customHolidays) state.customHolidays = {};
+      state.customHolidays[dt] = title;
+      document.getElementById("holidayTitleInput").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function removeHoliday(dt) {
+      if (state.customHolidays) delete state.customHolidays[dt];
+      saveState();
+      renderAll();
+    }
+
+    function renderAdminTab() {
+      document.getElementById("cfgStartTime").value = state.officeStart || "10:00";
+      document.getElementById("cfgAdminUser").value = state.adminUser || "admin";
+
+      const tbody = document.getElementById("rosterTableBody");
+      tbody.innerHTML = "";
+      state.employees.forEach((emp, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" value="${emp.name}" onchange="updateEmp(${idx}, 'name', this.value)" /></td>
+          <td><input type="text" value="${emp.role}" onchange="updateEmp(${idx}, 'role', this.value)" /></td>
+          <td><input type="number" value="${emp.salary}" onchange="updateEmp(${idx}, 'salary', Number(this.value))" style="width:120px;" /></td>
+          <td><input type="text" value="${emp.pin || '1111'}" maxlength="8" onchange="updateEmp(${idx}, 'pin', this.value)" style="width:90px;" /></td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeEmp(${idx})">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateEmp(idx, field, val) {
+      state.employees[idx][field] = val;
+      saveState();
+      renderAll();
+    }
+
+    function addEmployee() {
+      const id = "emp_" + Date.now();
+      state.employees.push({
+        id,
+        name: "New Employee",
+        role: "Associate",
+        salary: 20000,
+        pin: String(Math.floor(1000 + Math.random() * 9000))
+      });
+      saveState();
+      renderAll();
+    }
+
+    function removeEmp(idx) {
+      if (!confirm("Remove this employee from the roster?")) return;
+      state.employees.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function saveOfficeConfig() {
+      state.officeStart = document.getElementById("cfgStartTime").value || "10:00";
+      saveState();
+      renderAll();
+      alert("Office hours updated.");
+    }
+
+    function saveAdminCredentials() {
+      const u = document.getElementById("cfgAdminUser").value.trim();
+      const p = document.getElementById("cfgAdminPass").value.trim();
+      if (!u || !p) return alert("Enter both username and new password.");
+      state.adminUser = u;
+      state.adminPass = p;
+      document.getElementById("cfgAdminPass").value = "";
+      saveState();
+      alert("Admin login updated.");
+    }
+
+    function openAdminModal() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateRoleUI();
+        switchTab("daily");
+        renderAll();
+        return;
+      }
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function submitAdminLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (u === (state.adminUser || "admin") && p === (state.adminPass || "drc2026")) {
+        isAdmin = true;
+        closeAdminModal();
+        updateRoleUI();
+        renderAll();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    function updateRoleUI() {
+      document.getElementById("roleBadge").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("calAdminToolbar").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("tabHolidaysBtn").style.display = isAdmin ? "inline-block" : "none";
+      document.getElementById("tabAdminBtn").style.display = isAdmin ? "inline-block" : "none";
+      document.getElementById("adminToggleBtn").textContent = isAdmin ? "Logout Admin" : "Admin Login";
+      document.getElementById("hideSalariesBtn").style.display = (!isAdmin && unlockedEmpIds.size > 0) ? "inline-block" : "none";
+    }
+
+    function openPinModal(empId) {
+      activePinEmpId = empId;
+      const emp = state.employees.find((e) => e.id === empId);
+      document.getElementById("pinModalTitle").textContent = `Unlock Salary — ${emp ? emp.name : ""}`;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function submitPin() {
+      const emp = state.employees.find((e) => e.id === activePinEmpId);
+      const entered = document.getElementById("pinInput").value.trim();
+      if (emp && entered === String(emp.pin || "1111")) {
+        unlockedEmpIds.add(emp.id);
+        closePinModal();
+        updateRoleUI();
+        renderAll();
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    }
+
+    function lockAllSalaries() {
+      unlockedEmpIds.clear();
+      updateRoleUI();
+      renderAll();
+    }
+
+    function openPayslip(empId) {
+      const emp = state.employees.find((e) => e.id === empId);
+      const selMonth = document.getElementById("selectedMonth").value;
+      const workingDays = getWorkingDaysInMonth(selMonth);
+      const stats = getEmployeeMonthStats(empId, selMonth);
+      const netSal = calcNetSalary(emp, selMonth);
+      const deduction = Math.max(0, emp.salary - netSal);
+
+      document.getElementById("payslipContent").innerHTML = `
+        <div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.2rem;">Daffodil Response Center</h2>
+          <div style="font-size:0.84rem; color:var(--muted);">Monthly Salary Payslip — <strong>${selMonth}</strong></div>
+        </div>
+        <table style="width:100%; font-size:0.88rem; margin-bottom:12px;">
+          <tr><td><strong>Employee Name</strong></td><td>${emp.name}</td></tr>
+          <tr><td><strong>Designation</strong></td><td>${emp.role}</td></tr>
+          <tr><td><strong>Total Working Days</strong></td><td>${workingDays}</td></tr>
+          <tr><td><strong>Present Days</strong></td><td>${stats.present}</td></tr>
+          <tr><td><strong>Paid Leave (AL/PL)</strong></td><td>${stats.paidLeave}</td></tr>
+          <tr><td><strong>Half Days</strong></td><td>${stats.halfDays * 2} (${stats.halfDays} paid)</td></tr>
+          <tr><td><strong>Unpaid Leave (UP/UL)</strong></td><td>${stats.unpaid}</td></tr>
+          <tr><td><strong>Monthly Gross Salary</strong></td><td>৳${Number(emp.salary).toLocaleString()}</td></tr>
+          <tr><td><strong>Absence Deduction</strong></td><td style="color:var(--red);">- ৳${deduction.toLocaleString()}</td></tr>
+          <tr style="background:#f8fafc;"><td><strong>Net Payable Salary</strong></td><td><strong style="font-size:1.05rem; color:var(--green);">৳${netSal.toLocaleString()}</strong></td></tr>
+        </table>
+        <div style="font-size:0.78rem; color:var(--muted); text-align:right;">Generated by DRC Attendance System</div>
+      `;
+      document.getElementById("payslipModal").classList.add("open");
+    }
+
+    function closePayslipModal() {
+      document.getElementById("payslipModal").classList.remove("open");
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewDaily").style.display = tab === "daily" ? "block" : "none";
+      document.getElementById("viewCalendar").style.display = tab === "calendar" ? "block" : "none";
+      document.getElementById("viewHolidays").style.display = tab === "holidays" ? "block" : "none";
+      document.getElementById("viewAdmin").style.display = tab === "admin" ? "block" : "none";
+
+      document.getElementById("tabDailyBtn").classList.toggle("active", tab === "daily");
+      document.getElementById("tabCalBtn").classList.toggle("active", tab === "calendar");
+      document.getElementById("tabHolidaysBtn").classList.toggle("active", tab === "holidays");
+      document.getElementById("tabAdminBtn").classList.toggle("active", tab === "admin");
+      setTimeout(syncTopScrollbars, 0);
+    }
+
+    function onDateChange() {
+      const d = document.getElementById("selectedDate").value;
+      if (d) document.getElementById("selectedMonth").value = d.slice(0, 7);
+      renderAll();
+    }
+
+    function onMonthChange() {
+      const m = document.getElementById("selectedMonth").value;
+      const curD = document.getElementById("selectedDate").value;
+      if (m && (!curD || !curD.startsWith(m))) {
+        document.getElementById("selectedDate").value = m + "-01";
+      }
+      renderAll();
+    }
+
+    function jumpToToday() {
+      const today = getTodayStr();
+      document.getElementById("selectedDate").value = today;
+      document.getElementById("selectedMonth").value = today.slice(0, 7);
+      renderAll();
+    }
+
+    function exportCalendarCSV() {
+      if (!isAdmin) return;
+      const selMonth = document.getElementById("selectedMonth").value;
+      const [y, m] = selMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const salChk = document.getElementById("includeSalaryChk");
+      const includeSalary = salChk ? salChk.checked : true;
+
+      const header = ["Employee", "Role"];
+      for (let d = 1; d <= daysInMonth; d++) {
+        header.push(`${selMonth}-${String(d).padStart(2, "0")}`);
+      }
+      if (includeSalary) header.push("Net Salary (BDT)");
+
+      const rows = [header];
+      state.employees.forEach((emp) => {
+        const row = [emp.name, emp.role];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const hol = isHolidayDate(ds);
+          const rec = (state.attendance[ds] || {})[emp.id];
+          if (rec && rec.status) {
+            row.push(rec.status);
+          } else if (hol) {
+            row.push("HOL");
+          } else {
+            row.push("");
+          }
+        }
+        if (includeSalary) {
+          row.push(calcNetSalary(emp, selMonth));
+        }
+        rows.push(row);
+      });
+
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const suffix = includeSalary ? "with-salary" : "attendance-only";
+      a.download = `DRC-Monthly-Calendar-${selMonth}-${suffix}.csv`;
+      a.click();
+    }
+
+    function printCalendarPDF() {
+      if (!isAdmin) return;
+      const selMonth = document.getElementById("selectedMonth").value;
+      const [y, m] = selMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const salChk = document.getElementById("includeSalaryChk");
+      const includeSalary = salChk ? salChk.checked : true;
+      const monthLabel = new Date(y, m - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+      const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+      let head = `<tr><th class="name">Employee</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dow = DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()].slice(0, 2);
+        head += `<th class="day ${isHolidayDate(ds) ? "hol" : ""}">${d}<br><span class="dow">${dow}</span></th>`;
+      }
+      if (includeSalary) head += `<th class="sal">Net Salary</th>`;
+      head += `</tr>`;
+
+      let body = "";
+      state.employees.forEach((emp) => {
+        body += `<tr><td class="name"><strong>${esc(emp.name)}</strong><br><span class="role">${esc(emp.role || "")}</span></td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const hol = isHolidayDate(ds);
+          const rec = (state.attendance[ds] || {})[emp.id];
+          if (rec && rec.status) {
+            body += `<td class="day"><span class="code c-${rec.status}">${rec.status}</span></td>`;
+          } else if (hol) {
+            body += `<td class="day hol">HOL</td>`;
+          } else {
+            body += `<td class="day empty">·</td>`;
+          }
+        }
+        if (includeSalary) {
+          body += `<td class="sal">৳${calcNetSalary(emp, selMonth).toLocaleString()}</td>`;
+        }
+        body += `</tr>`;
+      });
+
+      const docHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>DRC-Monthly-Calendar-${selMonth}</title>
+        <style>
+          @page { size: A4 landscape; margin: 8mm; }
+          * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+          h1 { font-size: 14px; margin: 0 0 2px; }
+          .sub { font-size: 10px; color: #64748b; margin-bottom: 8px; }
+          table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8px; }
+          th, td { border: 1px solid #cbd5e1; padding: 3px 1px; text-align: center; overflow: hidden; }
+          th { background: #f1f5f9; font-weight: 700; }
+          th.name, td.name { width: 120px; text-align: left; padding-left: 4px; word-wrap: break-word; }
+          th.sal, td.sal { width: 70px; }
+          td.sal { background: #f0fdf4; color: #166534; font-weight: 700; }
+          th.sal { background: #ecfdf5; color: #065f46; }
+          .dow { font-weight: 400; color: #64748b; font-size: 7px; }
+          .role { color: #64748b; font-size: 7px; }
+          .hol { background: #f3e8ff; color: #6b21a8; font-weight: 700; font-size: 7px; }
+          .empty { color: #cbd5e1; }
+          .code { display: inline-block; padding: 1px 2px; border-radius: 3px; font-weight: 700; font-size: 7px; }
+          .c-P { background: #dcfce7; color: #166534; }
+          .c-AL, .c-PL { background: #dbeafe; color: #1e40af; }
+          .c-HD { background: #fef3c7; color: #92400e; }
+          .c-UP, .c-UL { background: #fee2e2; color: #991b1b; }
+          .legend { margin-top: 8px; font-size: 8px; color: #475569; }
+          tr { page-break-inside: avoid; }
+          thead { display: table-header-group; }
+        </style></head><body>
+        <h1>Daffodil Response Center — Monthly Attendance Register</h1>
+        <div class="sub">${monthLabel} • Working Days: ${getWorkingDaysInMonth(selMonth)}</div>
+        <table><thead>${head}</thead><tbody>${body}</tbody></table>
+        <div class="legend">P = Present • AL = Approved Leave • PL = Paid Leave • HD = Half Day • UP = Unpaid Leave • UL = Unauthorized Leave • HOL = Weekly Off / Holiday</div>
+        </body></html>`;
+
+      const old = document.getElementById("calPrintFrame");
+      if (old) old.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "calPrintFrame";
+      frame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;";
+      document.body.appendChild(frame);
+      const fdoc = frame.contentWindow.document;
+      fdoc.open();
+      fdoc.write(docHtml);
+      fdoc.close();
+      setTimeout(() => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      }, 300);
+    }
+
+    function updateFloatingScrollbar() {
+      const floatEl = document.getElementById("floatScroll");
+      const innerEl = document.getElementById("floatScrollInner");
+      if (!floatEl || !innerEl) return;
+
+      const candidates = ["dailyTableWrap", "calTableWrap"]
+        .map((id) => document.getElementById(id))
+        .filter((el) => el && el.offsetParent !== null);
+      const wrap = candidates[0];
+      floatEl._target = wrap || null;
+
+      if (!wrap || wrap.scrollWidth <= wrap.clientWidth + 1) {
+        floatEl.classList.remove("show");
+        return;
+      }
+      const rect = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Show while the table is on screen; stick to the screen bottom, or sit right under the table once its end is visible
+      const visible = rect.top < vh - 40 && rect.bottom > 40;
+      if (!visible) {
+        floatEl.classList.remove("show");
+        return;
+      }
+      floatEl.style.bottom = Math.max(0, vh - rect.bottom - 18) + "px";
+      floatEl.style.left = rect.left + "px";
+      floatEl.style.width = rect.width + "px";
+      innerEl.style.width = wrap.scrollWidth + "px";
+      floatEl.classList.add("show");
+      if (Math.abs(floatEl.scrollLeft - wrap.scrollLeft) > 1) floatEl.scrollLeft = wrap.scrollLeft;
+    }
+
+    (function bindFloatingScrollbar() {
+      const floatEl = document.getElementById("floatScroll");
+      let syncing = false;
+      floatEl.addEventListener("scroll", () => {
+        if (syncing || !floatEl._target) return;
+        syncing = true;
+        floatEl._target.scrollLeft = floatEl.scrollLeft;
+        syncing = false;
+      });
+      ["dailyTableWrap", "calTableWrap"].forEach((id) => {
+        document.getElementById(id).addEventListener("scroll", (e) => {
+          if (syncing || floatEl._target !== e.target) return;
+          syncing = true;
+          floatEl.scrollLeft = e.target.scrollLeft;
+          syncing = false;
+        });
+      });
+      window.addEventListener("scroll", updateFloatingScrollbar, { passive: true });
+      window.addEventListener("resize", updateFloatingScrollbar);
+    })();
+
+    function renderAll() {
+      updateRoleUI();
+      renderDailyTable();
+      renderCalendar();
+      if (isAdmin) {
+        renderHolidaysTab();
+        renderAdminTab();
+      }
+    }
+
+    Object.assign(window, {
+      markPresent,
+      adminSetStatus,
+      saveWeeklyOffs,
+      addOrUpdateHoliday,
+      removeHoliday,
+      updateEmp,
+      addEmployee,
+      removeEmp,
+      saveOfficeConfig,
+      saveAdminCredentials,
+      openAdminModal,
+      closeAdminModal,
+      submitAdminLogin,
+      openPinModal,
+      closePinModal,
+      submitPin,
+      lockAllSalaries,
+      openPayslip,
+      closePayslipModal,
+      switchTab,
+      onDateChange,
+      onMonthChange,
+      jumpToToday,
+      exportCalendarCSV,
+      printCalendarPDF
+    });
+
+    window.addEventListener("resize", syncTopScrollbars);
+
+    (function init() {
+      loadLocal();
+      const today = getTodayStr();
+      document.getElementById("selectedDate").value = today;
+      document.getElementById("selectedMonth").value = today.slice(0, 7);
+      renderAll();
+      initCloud();
+    })();
+  </script>
+</body>
+</html>
