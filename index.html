@@ -460,6 +460,7 @@
           <span id="dayBanner" class="badge" style="display:none; background:#ede9fe; color:#5b21b6;"></span>
           <div class="stat-pill">Working Days: <span id="workingDaysVal">0</span></div>
           <div class="stat-pill">Office Start: <span id="officeHoursLabel">10:00 AM</span></div>
+          <div class="stat-pill">Office Ends: <span id="officeEndLabel">06:00 PM</span></div>
         </div>
       </div>
     </div>
@@ -546,8 +547,12 @@
           <h3 style="margin-top:0;">Office Hours</h3>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
             <div class="control-group">
-              <label>Start Time</label>
+              <label for="cfgStartTime">Start Time</label>
               <input type="time" id="cfgStartTime" value="10:00" />
+            </div>
+            <div class="control-group">
+              <label for="cfgEndTime">End Time</label>
+              <input type="time" id="cfgEndTime" value="18:00" />
             </div>
             <button class="btn btn-primary" onclick="saveOfficeConfig()">Save Hours</button>
           </div>
@@ -556,15 +561,11 @@
           <h3 style="margin-top:0;">Admin Login Credentials</h3>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
             <div class="control-group">
-              <label>Username</label>
+              <label for="cfgAdminUser">Username</label>
               <input type="text" id="cfgAdminUser" />
             </div>
             <div class="control-group">
-              <label>Phone Number</label>
-              <input type="tel" id="cfgAdminPhone" placeholder="+8801XXXXXXXXX" />
-            </div>
-            <div class="control-group">
-              <label>New Password</label>
+              <label for="cfgAdminPass">New Password</label>
               <input type="password" id="cfgAdminPass" placeholder="New password" />
             </div>
             <button class="btn btn-primary" onclick="saveAdminCredentials()">Update Login</button>
@@ -671,6 +672,7 @@
       adminPass: "drc2026",
       adminPhone: "",
       officeStart: "10:00",
+      officeEnd: "18:00",
       weeklyOffDays: [0],
       customHolidays: {},
       employees: [
@@ -696,6 +698,8 @@
         if (!raw.adminPass && raw.adminCreds.pass) merged.adminPass = raw.adminCreds.pass;
       }
       merged.adminPhone = typeof merged.adminPhone === "string" ? merged.adminPhone : "";
+      merged.officeStart = typeof merged.officeStart === "string" && merged.officeStart ? merged.officeStart : "10:00";
+      merged.officeEnd = typeof merged.officeEnd === "string" && merged.officeEnd ? merged.officeEnd : "18:00";
       merged.adminCreds = { user: merged.adminUser, pass: merged.adminPass };
       merged.weeklyOffDays = Array.isArray(merged.weeklyOffDays) ? merged.weeklyOffDays : [0];
       merged.customHolidays = merged.customHolidays || {};
@@ -1062,6 +1066,7 @@
 
       document.getElementById("workingDaysVal").textContent = getWorkingDaysInMonth(selMonth);
       document.getElementById("officeHoursLabel").textContent = formatStart12(state.officeStart);
+      document.getElementById("officeEndLabel").textContent = formatStart12(state.officeEnd);
 
       const tbody = document.getElementById("dailyTableBody");
       tbody.innerHTML = "";
@@ -1233,8 +1238,8 @@
 
     function renderAdminTab() {
       document.getElementById("cfgStartTime").value = state.officeStart || "10:00";
+      document.getElementById("cfgEndTime").value = state.officeEnd || "18:00";
       document.getElementById("cfgAdminUser").value = state.adminUser || "admin";
-      document.getElementById("cfgAdminPhone").value = state.adminPhone || "";
 
       const tbody = document.getElementById("rosterTableBody");
       tbody.innerHTML = "";
@@ -1279,6 +1284,7 @@
 
     function saveOfficeConfig() {
       state.officeStart = document.getElementById("cfgStartTime").value || "10:00";
+      state.officeEnd = document.getElementById("cfgEndTime").value || "18:00";
       saveState();
       renderAll();
       alert("Office hours updated.");
@@ -1286,11 +1292,9 @@
 
     function saveAdminCredentials() {
       const u = document.getElementById("cfgAdminUser").value.trim();
-      const ph = document.getElementById("cfgAdminPhone").value.trim();
       const p = document.getElementById("cfgAdminPass").value.trim();
       if (!u) return alert("Enter a username.");
       state.adminUser = u;
-      state.adminPhone = ph;
       if (p) state.adminPass = p;
       document.getElementById("cfgAdminPass").value = "";
       saveState();
