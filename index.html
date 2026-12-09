@@ -167,18 +167,14 @@
     }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .top-scroll-wrap {
+    .table-wrap {
       overflow-x: auto;
-      overflow-y: hidden;
-      height: 14px;
-      margin-bottom: 6px;
-      border-radius: 6px;
-      background: #f1f5f9;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    .top-scroll-inner {
-      height: 1px;
+    .table-wrap::-webkit-scrollbar {
+      display: none;
     }
-    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
     th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
@@ -365,6 +361,73 @@
       }
       body:not(.print-calendar) #payslipModal .no-print { display: none !important; }
     }
+
+    .floating-scroll-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      width: min(760px, calc(100vw - 32px));
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18);
+    }
+    .floating-scroll-bar.visible {
+      display: flex;
+    }
+    .floating-scroll-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      line-height: 1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .floating-scroll-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .floating-scroll-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .floating-scroll-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      min-width: 36px;
+      background: #94a3b8;
+      border-radius: 999px;
+      cursor: grab;
+      transition: background 0.15s;
+    }
+    .floating-scroll-thumb:hover,
+    .floating-scroll-thumb.dragging {
+      background: #64748b;
+      cursor: grabbing;
+    }
+
   </style>
 </head>
 <body>
@@ -420,9 +483,6 @@
         <span><strong>UL</strong> = Unauthorized Leave</span>
         <span><strong>HOL</strong> = Weekly Off / Holiday</span>
       </div>
-      <div id="dailyTopScroll" class="top-scroll-wrap">
-        <div id="dailyTopScrollInner" class="top-scroll-inner"></div>
-      </div>
       <div id="dailyTableWrap" class="table-wrap">
         <table id="dailyTable">
           <thead>
@@ -457,9 +517,6 @@
             Print / Save PDF
           </button>
         </div>
-      </div>
-      <div id="calTopScroll" class="top-scroll-wrap no-print">
-        <div id="calTopScrollInner" class="top-scroll-inner"></div>
       </div>
       <div id="calTableWrap" class="table-wrap">
         <table id="calendarTable"></table>
@@ -521,8 +578,8 @@
         <h3 style="margin:0;">Employee Roster &amp; Salary PINs</h3>
         <button class="btn btn-success btn-sm" onclick="addEmployee()">+ Add Employee</button>
       </div>
-      <div class="table-wrap">
-        <table>
+      <div id="adminTableWrap" class="table-wrap">
+        <table id="adminRosterTable">
           <thead>
             <tr>
               <th>Name</th>
@@ -536,6 +593,14 @@
         </table>
       </div>
     </div>
+
+  <div id="floatingScrollBar" class="floating-scroll-bar no-print" aria-label="Horizontal table scroll bar">
+    <button type="button" class="floating-scroll-btn" title="Scroll left" onclick="nudgeFloatingScroll(-180)">&#9664;</button>
+    <div id="floatingScrollTrack" class="floating-scroll-track">
+      <div id="floatingScrollThumb" class="floating-scroll-thumb"></div>
+    </div>
+    <button type="button" class="floating-scroll-btn" title="Scroll right" onclick="nudgeFloatingScroll(180)">&#9654;</button>
+  </div>
 
     <footer>
       Created by John Smith • Daffodil Response Center
@@ -876,39 +941,6 @@
       renderAll();
     }
 
-    function syncTopScrollbars() {
-      const pairs = [
-        ["dailyTopScroll", "dailyTopScrollInner", "dailyTableWrap", "dailyTable"],
-        ["calTopScroll", "calTopScrollInner", "calTableWrap", "calendarTable"]
-      ];
-      pairs.forEach(([topId, innerId, wrapId, tableId]) => {
-        const topEl = document.getElementById(topId);
-        const innerEl = document.getElementById(innerId);
-        const wrapEl = document.getElementById(wrapId);
-        const tableEl = document.getElementById(tableId);
-        if (!topEl || !innerEl || !wrapEl || !tableEl) return;
-
-        innerEl.style.width = tableEl.scrollWidth + "px";
-
-        if (!topEl.dataset.bound) {
-          topEl.dataset.bound = "1";
-          let syncing = false;
-          topEl.addEventListener("scroll", () => {
-            if (syncing) return;
-            syncing = true;
-            wrapEl.scrollLeft = topEl.scrollLeft;
-            syncing = false;
-          });
-          wrapEl.addEventListener("scroll", () => {
-            if (syncing) return;
-            syncing = true;
-            topEl.scrollLeft = wrapEl.scrollLeft;
-            syncing = false;
-          });
-        }
-      });
-    }
-
     function renderDailyTable() {
       const selDate = document.getElementById("selectedDate").value;
       const selMonth = document.getElementById("selectedMonth").value;
@@ -993,7 +1025,7 @@
         `;
         tbody.appendChild(tr);
       });
-      setTimeout(syncTopScrollbars, 0);
+      setTimeout(updateFloatingScrollbar, 0);
     }
 
     function renderCalendar() {
@@ -1039,7 +1071,7 @@
       });
       bodyHtml += `</tbody>`;
       tbl.innerHTML = headHtml + bodyHtml;
-      setTimeout(syncTopScrollbars, 0);
+      setTimeout(updateFloatingScrollbar, 0);
     }
 
     function renderHolidaysTab() {
@@ -1376,7 +1408,7 @@
       document.getElementById("tabCalBtn").classList.toggle("active", tab === "calendar");
       document.getElementById("tabHolidaysBtn").classList.toggle("active", tab === "holidays");
       document.getElementById("tabAdminBtn").classList.toggle("active", tab === "admin");
-      setTimeout(syncTopScrollbars, 0);
+      setTimeout(updateFloatingScrollbar, 0);
     }
 
     function onDateChange() {
@@ -1462,7 +1494,150 @@
       }
     }
 
+
+    let activeScrollTarget = null;
+    let isDraggingThumb = false;
+    let dragStartX = 0;
+    let dragStartScrollLeft = 0;
+
+    function getActiveOverflowTarget() {
+      const wraps = document.querySelectorAll(".table-wrap");
+      for (const wrapEl of wraps) {
+        if (wrapEl.offsetParent === null) continue;
+        const rect = wrapEl.getBoundingClientRect();
+        const inViewport = rect.top < window.innerHeight - 40 && rect.bottom > 70;
+        const hasOverflow = wrapEl.scrollWidth > wrapEl.clientWidth + 2;
+        if (inViewport && hasOverflow) {
+          return wrapEl;
+        }
+      }
+      return null;
+    }
+
+    function updateFloatingScrollbar() {
+      const bar = document.getElementById("floatingScrollBar");
+      const track = document.getElementById("floatingScrollTrack");
+      const thumb = document.getElementById("floatingScrollThumb");
+      if (!bar || !track || !thumb) return;
+
+      const target = getActiveOverflowTarget();
+      activeScrollTarget = target;
+
+      if (!target) {
+        bar.classList.remove("visible");
+        return;
+      }
+
+      bar.classList.add("visible");
+      const maxScroll = Math.max(1, target.scrollWidth - target.clientWidth);
+      const ratio = target.clientWidth / target.scrollWidth;
+      const trackWidth = Math.max(40, track.clientWidth);
+      const thumbWidth = Math.max(44, Math.min(trackWidth, Math.round(trackWidth * ratio)));
+      const maxThumbLeft = Math.max(0, trackWidth - thumbWidth);
+      const scrollRatio = Math.min(1, Math.max(0, target.scrollLeft / maxScroll));
+      const thumbLeft = Math.round(scrollRatio * maxThumbLeft);
+
+      thumb.style.width = thumbWidth + "px";
+      thumb.style.transform = `translateX(${thumbLeft}px)`;
+    }
+
+    function nudgeFloatingScroll(delta) {
+      const target = activeScrollTarget || getActiveOverflowTarget();
+      if (!target) return;
+      target.scrollBy({ left: delta, behavior: "smooth" });
+      setTimeout(updateFloatingScrollbar, 120);
+    }
+
+    function initFloatingScrollbar() {
+      const track = document.getElementById("floatingScrollTrack");
+      const thumb = document.getElementById("floatingScrollThumb");
+      if (!track || !thumb) return;
+
+      document.querySelectorAll(".table-wrap").forEach((el) => {
+        if (!el.dataset.floatBound) {
+          el.dataset.floatBound = "1";
+          el.addEventListener("scroll", () => {
+            if (activeScrollTarget === el) updateFloatingScrollbar();
+          });
+        }
+      });
+
+      thumb.addEventListener("mousedown", (e) => {
+        const target = activeScrollTarget || getActiveOverflowTarget();
+        if (!target) return;
+        isDraggingThumb = true;
+        dragStartX = e.clientX;
+        dragStartScrollLeft = target.scrollLeft;
+        thumb.classList.add("dragging");
+        e.preventDefault();
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDraggingThumb) return;
+        const target = activeScrollTarget || getActiveOverflowTarget();
+        if (!target) return;
+        const trackWidth = Math.max(1, track.clientWidth);
+        const thumbWidth = thumb.offsetWidth || 44;
+        const maxThumbLeft = Math.max(1, trackWidth - thumbWidth);
+        const maxScroll = Math.max(0, target.scrollWidth - target.clientWidth);
+        const deltaX = e.clientX - dragStartX;
+        target.scrollLeft = dragStartScrollLeft + (deltaX / maxThumbLeft) * maxScroll;
+        updateFloatingScrollbar();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (isDraggingThumb) {
+          isDraggingThumb = false;
+          thumb.classList.remove("dragging");
+        }
+      });
+
+      thumb.addEventListener("touchstart", (e) => {
+        const target = activeScrollTarget || getActiveOverflowTarget();
+        if (!target || !e.touches.length) return;
+        isDraggingThumb = true;
+        dragStartX = e.touches[0].clientX;
+        dragStartScrollLeft = target.scrollLeft;
+        thumb.classList.add("dragging");
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!isDraggingThumb || !e.touches.length) return;
+        const target = activeScrollTarget || getActiveOverflowTarget();
+        if (!target) return;
+        const trackWidth = Math.max(1, track.clientWidth);
+        const thumbWidth = thumb.offsetWidth || 44;
+        const maxThumbLeft = Math.max(1, trackWidth - thumbWidth);
+        const maxScroll = Math.max(0, target.scrollWidth - target.clientWidth);
+        const deltaX = e.touches[0].clientX - dragStartX;
+        target.scrollLeft = dragStartScrollLeft + (deltaX / maxThumbLeft) * maxScroll;
+        updateFloatingScrollbar();
+      }, { passive: true });
+
+      window.addEventListener("touchend", () => {
+        if (isDraggingThumb) {
+          isDraggingThumb = false;
+          thumb.classList.remove("dragging");
+        }
+      });
+
+      track.addEventListener("click", (e) => {
+        if (e.target === thumb) return;
+        const target = activeScrollTarget || getActiveOverflowTarget();
+        if (!target) return;
+        const rect = track.getBoundingClientRect();
+        const clickRatio = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        const maxScroll = Math.max(0, target.scrollWidth - target.clientWidth);
+        target.scrollTo({ left: clickRatio * maxScroll, behavior: "smooth" });
+        setTimeout(updateFloatingScrollbar, 120);
+      });
+
+      window.addEventListener("scroll", updateFloatingScrollbar, { passive: true });
+      window.addEventListener("resize", updateFloatingScrollbar);
+    }
+
     Object.assign(window, {
+      nudgeFloatingScroll,
       markPresent,
       adminSetStatus,
       saveWeeklyOffs,
@@ -1494,15 +1669,15 @@
       printCalendarPDF
     });
 
-    window.addEventListener("resize", syncTopScrollbars);
-
-    (function init() {
+        (function init() {
       loadLocal();
       const today = getTodayStr();
       document.getElementById("selectedDate").value = today;
       document.getElementById("selectedMonth").value = today.slice(0, 7);
       renderAll();
+      initFloatingScrollbar();
       initCloud();
+      setTimeout(updateFloatingScrollbar, 50);
     })();
   </script>
 </body>
