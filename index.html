@@ -378,7 +378,7 @@
       <div class="header-actions">
         <span id="syncBadge" class="badge badge-sync-warn">Connecting Cloud...</span>
         <span id="roleBadge" class="badge badge-admin" style="display:none;">Admin Mode</span>
-        <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Hide My Salary</button>
+        <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Lock Attendance &amp; Salary</button>
         <button id="adminToggleBtn" class="btn" onclick="openAdminModal()">Admin Login</button>
       </div>
     </header>
@@ -414,7 +414,7 @@
     <div id="viewDaily" class="card">
       <div class="legend">
         <span><strong>P</strong> = Present</span>
-        <span><strong>AL</strong> = Approved Leave</span>
+        <span><strong>AL</strong> = Approved Leave (Paid)</span>
         <span><strong>PL</strong> = Paid Leave</span>
         <span><strong>HD</strong> = Half Day</span>
         <span><strong>UP</strong> = Unpaid Leave</span>
@@ -505,6 +505,14 @@
             </div>
             <button class="btn btn-primary" onclick="saveAdminCredentials()">Update Login</button>
           </div>
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="control-group">
+              <label>Admin Recovery Phone (with country code)</label>
+              <input type="tel" id="cfgRecoveryPhone" placeholder="+8801XXXXXXXXX" />
+            </div>
+            <button class="btn" onclick="saveRecoveryPhone()">Save Recovery Number</button>
+          </div>
+          <small style="display:block; margin-top:6px; color:var(--muted);">You can enter any active mobile number. SMS OTP recovery still requires Firebase Phone Authentication and secure server-side password reset setup.</small>
         </div>
       </div>
 
@@ -558,7 +566,7 @@
     <div class="modal">
       <h3 id="pinModalTitle">Unlock Salary</h3>
       <div class="form-row">
-        <label>Enter Your Personal Salary PIN</label>
+        <label id="pinModalLabel">Enter Your Personal PIN</label>
         <input type="password" id="pinInput" maxlength="8" placeholder="4-digit PIN" onkeydown="if(event.key==='Enter') submitPin()" />
       </div>
       <div id="pinError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Incorrect PIN. Please try again.</div>
@@ -598,6 +606,7 @@
     let state = {
       adminUser: "admin",
       adminPass: "drc2026",
+      adminRecoveryPhone: "",
       officeStart: "10:00",
       weeklyOffDays: [0],
       customHolidays: {},
@@ -611,7 +620,9 @@
 
     let isAdmin = false;
     let unlockedEmpIds = new Set();
+    let unlockedAttendanceEmpIds = new Set();
     let activePinEmpId = null;
+    let activePinPurpose = "salary";
     let db = null;
     let docRef = null;
     let isRemoteUpdate = false;
@@ -872,12 +883,16 @@
         const rec = (state.attendance[selDate] || {})[emp.id];
         const netSal = calcNetSalary(emp, selMonth);
 
-        let statusHtml = `<span style="color:var(--muted);">—</span>`;
-        if (rec && rec.status) {
-          statusHtml = `<span class="code-badge c-${rec.status}">${rec.status}</span>`;
-          if (rec.time) statusHtml += `<span class="time-tag">⏰ ${rec.time}</span>`;
-        } else if (holLabel) {
-          statusHtml = `<span class="code-badge c-HOL">HOL</span>`;
+        const canSeeAttendance = isAdmin || unlockedAttendanceEmpIds.has(emp.id);
+        let statusHtml = `<span class="locked-note">🔒 Attendance locked</span>`;
+        if (canSeeAttendance) {
+          statusHtml = `<span style="color:var(--muted);">—</span>`;
+          if (rec && rec.status) {
+            statusHtml = `<span class="code-badge c-${rec.status}">${rec.status}</span>`;
+            if (rec.time) statusHtml += `<span class="time-tag">⏰ ${rec.time}</span>`;
+          } else if (holLabel) {
+            statusHtml = `<span class="code-badge c-HOL">HOL</span>`;
+          }
         }
 
         let actionHtml = "";
@@ -921,8 +936,8 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="sticky-col"><strong>${emp.name}</strong></td>
-          <td>${emp.role}</td>
+          <td class="sticky-col"><button class="btn btn-sm" onclick="openAttendancePinModal('${emp.id}')" title="Enter PIN to view this employee's attendance">🔒 ${emp.name}</button></td>
+          <td>${canSeeAttendance ? emp.role : `<span class="locked-note">🔒 Locked</span>`}</td>
           <td>${statusHtml}</td>
           <td>${actionHtml}</td>
           <td>${baseSalHtml}</td>
@@ -954,8 +969,13 @@
 
       let bodyHtml = `<tbody>`;
       state.employees.forEach((emp) => {
-        bodyHtml += `<tr><td class="sticky-col"><strong>${emp.name}</strong></td>`;
+        const canSeeAttendance = isAdmin || unlockedAttendanceEmpIds.has(emp.id);
+        bodyHtml += `<tr><td class="sticky-col">${canSeeAttendance ? `<strong>${emp.name}</strong>` : `<button class="btn btn-sm" onclick="openAttendancePinModal('${emp.id}')">🔒 Unlock ${emp.name}</button>`}</td>`;
         for (let d = 1; d <= daysInMonth; d++) {
+          if (!canSeeAttendance) {
+            bodyHtml += `<td class="cal-cell"><span class="locked-note">🔒</span></td>`;
+            continue;
+          }
           const ds = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           const hol = isHolidayDate(ds);
           const rec = (state.attendance[ds] || {})[emp.id];
@@ -1034,6 +1054,7 @@
     function renderAdminTab() {
       document.getElementById("cfgStartTime").value = state.officeStart || "10:00";
       document.getElementById("cfgAdminUser").value = state.adminUser || "admin";
+      document.getElementById("cfgRecoveryPhone").value = state.adminRecoveryPhone || "";
 
       const tbody = document.getElementById("rosterTableBody");
       tbody.innerHTML = "";
@@ -1081,6 +1102,16 @@
       saveState();
       renderAll();
       alert("Office hours updated.");
+    }
+
+    function saveRecoveryPhone() {
+      const phone = document.getElementById("cfgRecoveryPhone").value.trim();
+      if (phone && !/^\+?[0-9][0-9\s-]{6,18}$/.test(phone)) {
+        return alert("Enter a valid mobile number, preferably with country code (e.g. +8801XXXXXXXXX).");
+      }
+      state.adminRecoveryPhone = phone;
+      saveState();
+      alert("Admin recovery number saved. SMS OTP recovery is not active until Firebase Phone Authentication and secure password-reset handling are configured.");
     }
 
     function saveAdminCredentials() {
@@ -1135,9 +1166,24 @@
     }
 
     function openPinModal(empId) {
+      activePinPurpose = "salary";
       activePinEmpId = empId;
       const emp = state.employees.find((e) => e.id === empId);
       document.getElementById("pinModalTitle").textContent = `Unlock Salary — ${emp ? emp.name : ""}`;
+      document.getElementById("pinModalLabel").textContent = "Enter Your Personal Salary PIN";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    }
+
+    function openAttendancePinModal(empId) {
+      if (isAdmin || unlockedAttendanceEmpIds.has(empId)) return;
+      activePinPurpose = "attendance";
+      activePinEmpId = empId;
+      const emp = state.employees.find((e) => e.id === empId);
+      document.getElementById("pinModalTitle").textContent = `Unlock Attendance — ${emp ? emp.name : ""}`;
+      document.getElementById("pinModalLabel").textContent = "Enter this employee's personal PIN to view attendance";
       document.getElementById("pinInput").value = "";
       document.getElementById("pinError").style.display = "none";
       document.getElementById("pinModal").classList.add("open");
@@ -1152,7 +1198,11 @@
       const emp = state.employees.find((e) => e.id === activePinEmpId);
       const entered = document.getElementById("pinInput").value.trim();
       if (emp && entered === String(emp.pin || "1111")) {
-        unlockedEmpIds.add(emp.id);
+        if (activePinPurpose === "attendance") {
+          unlockedAttendanceEmpIds.add(emp.id);
+        } else {
+          unlockedEmpIds.add(emp.id);
+        }
         closePinModal();
         updateRoleUI();
         renderAll();
@@ -1163,6 +1213,7 @@
 
     function lockAllSalaries() {
       unlockedEmpIds.clear();
+      unlockedAttendanceEmpIds.clear();
       updateRoleUI();
       renderAll();
     }
@@ -1446,6 +1497,7 @@
       closeAdminModal,
       submitAdminLogin,
       openPinModal,
+      openAttendancePinModal,
       closePinModal,
       submitPin,
       lockAllSalaries,
