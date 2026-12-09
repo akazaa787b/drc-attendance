@@ -562,14 +562,25 @@
               <input type="text" id="cfgAdminUser" />
             </div>
             <div class="control-group">
-              <label>Phone Number</label>
-              <input type="tel" id="cfgAdminPhone" placeholder="+8801XXXXXXXXX" />
-            </div>
-            <div class="control-group">
               <label>New Password</label>
               <input type="password" id="cfgAdminPass" placeholder="New password" />
             </div>
             <button class="btn btn-primary" onclick="saveAdminCredentials()">Update Login</button>
+          </div>
+        </div>
+            <div id="totpActiveBadge" style="font-size:0.8rem; color:var(--muted);">Status: Not configured</div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+            <div class="control-group">
+              <label>Telegram Bot Token</label>
+              <input type="password" id="cfgTgBotToken" placeholder="123456:ABC-DEF..." style="width:165px;" />
+            </div>
+            <div class="control-group">
+              <label>Telegram Chat ID</label>
+              <input type="text" id="cfgTgChatId" placeholder="123456789" style="width:130px;" />
+            </div>
+            <button type="button" class="btn btn-sm" onclick="saveTelegramConfig()">Save Telegram</button>
           </div>
         </div>
       </div>
@@ -618,9 +629,6 @@
         <label>Password</label>
         <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
       </div>
-      <div style="margin-bottom:8px;">
-        <button type="button" class="link-btn" onclick="openForgotPassModal()">Forgot Password?</button>
-      </div>
       <div id="loginError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid username or password.</div>
       <div class="modal-actions">
         <button class="btn" onclick="closeAdminModal()">Cancel</button>
@@ -629,30 +637,43 @@
     </div>
   </div>
 
-  <div id="forgotPassModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Forgot Password</h3>
-      <div class="form-row">
-        <label for="otpPhoneInput">Phone Number</label>
-        <div style="display:flex; gap:8px;">
-          <input type="tel" id="otpPhoneInput" placeholder="+8801XXXXXXXXX" style="flex:1;" />
-          <button type="button" class="btn btn-primary btn-sm" onclick="sendAdminOtp()">Send OTP</button>
+  </div>
+
+      <div id="methodTotpPanel" style="display:none;">
+        <div class="otp-info">
+          Open <strong>Google Authenticator</strong> (or any TOTP app) and enter the current 6-digit code for <strong>Daffodil Response Center</strong>.
         </div>
       </div>
+
+      <div id="methodTelegramPanel" style="display:none;">
+        <div class="form-row">
+          <label>Telegram Chat ID</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="otpTelegramChatPreview" readonly style="flex:1; background:#f8fafc;" />
+            <button type="button" id="sendTgOtpBtn" class="btn btn-primary btn-sm" onclick="sendAdminOtp('telegram')">Send OTP</button>
+          </div>
+        </div>
+      </div>
+
       <div id="otpInfo" class="otp-info" style="display:none;"></div>
+
       <div class="form-row">
-        <label for="otpCodeInput">OTP Code</label>
-        <input type="text" id="otpCodeInput" maxlength="6" placeholder="6-digit OTP" />
+        <label for="otpCodeInput">6-Digit Verification Code</label>
+        <input type="text" id="otpCodeInput" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" />
       </div>
       <div class="form-row">
-        <label for="newAdminPassInput">New Password</label>
-        <input type="password" id="newAdminPassInput" placeholder="New password" onkeydown="if(event.key==='Enter') verifyOtpAndResetPass()" />
+        <label for="newAdminPassInput">New Admin Password</label>
+        <input type="password" id="newAdminPassInput" placeholder="Minimum 6 characters" onkeydown="if(event.key==='Enter') verifyOtpAndResetPass()" />
+      </div>
+      <div class="form-row">
+        <label for="confirmAdminPassInput">Confirm New Password</label>
+        <input type="password" id="confirmAdminPassInput" placeholder="Re-enter new password" onkeydown="if(event.key==='Enter') verifyOtpAndResetPass()" />
       </div>
       <div id="otpError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;"></div>
       <div id="otpSuccess" style="display:none; color:var(--green); font-size:0.83rem; font-weight:600;"></div>
       <div class="modal-actions">
         <button class="btn" onclick="backToAdminLogin()">Back</button>
-        <button class="btn btn-success" onclick="verifyOtpAndResetPass()">Reset Password</button>
+        <button type="button" id="resetPassBtn" class="btn btn-success" onclick="verifyOtpAndResetPass()">Verify &amp; Reset</button>
       </div>
     </div>
   </div>
@@ -702,7 +723,6 @@
     let state = {
       adminUser: "admin",
       adminPass: "drc2026",
-      adminPhone: "",
       officeStart: "10:00",
       weeklyOffDays: [0],
       customHolidays: {},
@@ -718,9 +738,6 @@
     let unlockedEmpIds = new Set();
     let activePinEmpId = null;
     let pendingActionAfterPin = null;
-    let pendingOtp = null;
-    let pendingOtpPhone = null;
-    let pendingOtpExpires = 0;
     let db = null;
     let docRef = null;
     let isRemoteUpdate = false;
@@ -731,7 +748,6 @@
         if (!raw.adminUser && raw.adminCreds.user) merged.adminUser = raw.adminCreds.user;
         if (!raw.adminPass && raw.adminCreds.pass) merged.adminPass = raw.adminCreds.pass;
       }
-      merged.adminPhone = typeof merged.adminPhone === "string" ? merged.adminPhone : "";
       merged.adminCreds = { user: merged.adminUser, pass: merged.adminPass };
       merged.weeklyOffDays = Array.isArray(merged.weeklyOffDays) ? merged.weeklyOffDays : [0];
       merged.customHolidays = merged.customHolidays || {};
@@ -1129,7 +1145,6 @@
     function renderAdminTab() {
       document.getElementById("cfgStartTime").value = state.officeStart || "10:00";
       document.getElementById("cfgAdminUser").value = state.adminUser || "admin";
-      document.getElementById("cfgAdminPhone").value = state.adminPhone || "";
 
       const tbody = document.getElementById("rosterTableBody");
       tbody.innerHTML = "";
@@ -1181,133 +1196,13 @@
 
     function saveAdminCredentials() {
       const u = document.getElementById("cfgAdminUser").value.trim();
-      const ph = document.getElementById("cfgAdminPhone").value.trim();
       const p = document.getElementById("cfgAdminPass").value.trim();
       if (!u) return alert("Enter a username.");
       state.adminUser = u;
-      state.adminPhone = ph;
       if (p) state.adminPass = p;
       document.getElementById("cfgAdminPass").value = "";
       saveState();
       alert("Admin login updated.");
-    }
-
-    function openAdminModal() {
-      if (isAdmin) {
-        isAdmin = false;
-        updateRoleUI();
-        switchTab("daily");
-        renderAll();
-        return;
-      }
-      document.getElementById("loginError").style.display = "none";
-      document.getElementById("loginUser").value = "";
-      document.getElementById("loginPass").value = "";
-      document.getElementById("adminModal").classList.add("open");
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.remove("open");
-    }
-
-    function submitAdminLogin() {
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value;
-      if (u === (state.adminUser || "admin") && p === (state.adminPass || "drc2026")) {
-        isAdmin = true;
-        closeAdminModal();
-        updateRoleUI();
-        renderAll();
-      } else {
-        document.getElementById("loginError").style.display = "block";
-      }
-    }
-
-    function openForgotPassModal() {
-      closeAdminModal();
-      document.getElementById("otpPhoneInput").value = state.adminPhone || "";
-      document.getElementById("otpCodeInput").value = "";
-      document.getElementById("newAdminPassInput").value = "";
-      document.getElementById("otpInfo").style.display = "none";
-      document.getElementById("otpError").style.display = "none";
-      document.getElementById("otpSuccess").style.display = "none";
-      document.getElementById("forgotPassModal").classList.add("open");
-      setTimeout(() => document.getElementById("otpPhoneInput").focus(), 50);
-    }
-
-    function backToAdminLogin() {
-      document.getElementById("forgotPassModal").classList.remove("open");
-      openAdminModal();
-    }
-
-    function sendAdminOtp() {
-      const phone = document.getElementById("otpPhoneInput").value.trim();
-      const digits = phone.replace(/\D/g, "");
-      const errEl = document.getElementById("otpError");
-      const okEl = document.getElementById("otpSuccess");
-      const infoEl = document.getElementById("otpInfo");
-      errEl.style.display = "none";
-      okEl.style.display = "none";
-
-      if (digits.length < 8) {
-        errEl.textContent = "Please enter a valid phone number.";
-        errEl.style.display = "block";
-        return;
-      }
-
-      if (state.adminPhone && state.adminPhone.replace(/\D/g, "") !== digits) {
-        errEl.textContent = "Phone number does not match the saved admin phone number.";
-        errEl.style.display = "block";
-        return;
-      }
-
-      // Replace with your backend SMS API / Firebase Phone Auth call for live SMS delivery
-      pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
-      pendingOtpPhone = digits;
-      pendingOtpExpires = Date.now() + 5 * 60 * 1000;
-
-      infoEl.innerHTML = `OTP sent to <strong>${phone}</strong> (valid 5 min). Demo OTP: <strong>${pendingOtp}</strong>`;
-      infoEl.style.display = "block";
-    }
-
-    function verifyOtpAndResetPass() {
-      const digits = document.getElementById("otpPhoneInput").value.trim().replace(/\D/g, "");
-      const code = document.getElementById("otpCodeInput").value.trim();
-      const newPass = document.getElementById("newAdminPassInput").value.trim();
-      const errEl = document.getElementById("otpError");
-      const okEl = document.getElementById("otpSuccess");
-      errEl.style.display = "none";
-      okEl.style.display = "none";
-
-      if (!pendingOtp || Date.now() > pendingOtpExpires) {
-        errEl.textContent = "OTP expired or not sent yet. Click Send OTP first.";
-        errEl.style.display = "block";
-        return;
-      }
-      if (digits !== pendingOtpPhone || code !== pendingOtp) {
-        errEl.textContent = "Invalid phone number or OTP.";
-        errEl.style.display = "block";
-        return;
-      }
-      if (newPass.length < 4) {
-        errEl.textContent = "New password must be at least 4 characters.";
-        errEl.style.display = "block";
-        return;
-      }
-
-      state.adminPass = newPass;
-      if (!state.adminPhone) {
-        state.adminPhone = document.getElementById("otpPhoneInput").value.trim();
-      }
-      pendingOtp = null;
-      pendingOtpPhone = null;
-      saveState();
-
-      okEl.textContent = "Admin password updated! Returning to login...";
-      okEl.style.display = "block";
-      setTimeout(() => {
-        backToAdminLogin();
-      }, 900);
     }
 
     function updateRoleUI() {
@@ -1651,10 +1546,6 @@
       openAdminModal,
       closeAdminModal,
       submitAdminLogin,
-      openForgotPassModal,
-      backToAdminLogin,
-      sendAdminOtp,
-      verifyOtpAndResetPass,
       openPinModal,
       closePinModal,
       submitPin,
