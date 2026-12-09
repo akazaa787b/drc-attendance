@@ -438,7 +438,7 @@
         <p>Daily Check-In, Monthly Attendance Register &amp; Salary Sheet</p>
       </div>
       <div class="header-actions">
-        <span id="syncBadge" class="badge badge-sync-warn">Connecting Cloud...</span>
+        <span id="syncBadge" class="badge badge-sync-ok">Local Storage Ready</span>
         <span id="roleBadge" class="badge badge-admin" style="display:none;">Admin Mode</span>
         <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Lock My Access</button>
         <button id="adminToggleBtn" class="btn" onclick="openAdminModal()">Admin Login</button>
@@ -709,12 +709,12 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyD-DRC-ATTENDANCE-PLACEHOLDER",
-      authDomain: "drc-attendance.firebaseapp.com",
-      projectId: "drc-attendance",
-      storageBucket: "drc-attendance.appspot.com",
-      messagingSenderId: "104859201928",
-      appId: "1:104859201928:web:drcattendance2026"
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
     const STORAGE_KEY = "drc_attendance_state_v22";
@@ -806,10 +806,16 @@
     }
 
     function initCloud() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
+        setSyncBadge(true, "Local Storage Ready");
+        return;
+      }
+
+      setSyncBadge(false, "Connecting Cloud...");
       let settled = false;
       const timeout = setTimeout(() => {
         if (!settled) setSyncBadge(false, "Local Mode");
-      }, 5000);
+      }, 3500);
 
       try {
         const app = initializeApp(FIREBASE_CONFIG);
