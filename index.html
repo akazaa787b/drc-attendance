@@ -377,7 +377,7 @@
       <div class="header-actions">
         <span id="syncBadge" class="badge badge-sync-warn">Connecting Cloud...</span>
         <span id="roleBadge" class="badge badge-admin" style="display:none;">Admin Mode</span>
-        <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Hide My Salary</button>
+        <button id="hideSalariesBtn" class="btn btn-sm" style="display:none;" onclick="lockAllSalaries()">Lock My Access</button>
         <button id="adminToggleBtn" class="btn" onclick="openAdminModal()">Admin Login</button>
       </div>
     </header>
@@ -505,6 +505,10 @@
               <input type="text" id="cfgAdminUser" />
             </div>
             <div class="control-group">
+              <label>Phone Number</label>
+              <input type="tel" id="cfgAdminPhone" placeholder="+8801XXXXXXXXX" />
+            </div>
+            <div class="control-group">
               <label>New Password</label>
               <input type="password" id="cfgAdminPass" placeholder="New password" />
             </div>
@@ -550,7 +554,7 @@
         <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
       </div>
       <div style="margin-bottom:8px;">
-        <button type="button" class="link-btn" onclick="openForgotPassModal()">Forgot Password? Reset via Phone OTP</button>
+        <button type="button" class="link-btn" onclick="openForgotPassModal()">Forgot Password?</button>
       </div>
       <div id="loginError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Invalid username or password.</div>
       <div class="modal-actions">
@@ -562,9 +566,9 @@
 
   <div id="forgotPassModal" class="modal-backdrop">
     <div class="modal">
-      <h3>Forgot Admin Password</h3>
+      <h3>Forgot Password</h3>
       <div class="form-row">
-        <label>Phone Number</label>
+        <label for="otpPhoneInput">Phone Number</label>
         <div style="display:flex; gap:8px;">
           <input type="tel" id="otpPhoneInput" placeholder="+8801XXXXXXXXX" style="flex:1;" />
           <button type="button" class="btn btn-primary btn-sm" onclick="sendAdminOtp()">Send OTP</button>
@@ -572,11 +576,11 @@
       </div>
       <div id="otpInfo" class="otp-info" style="display:none;"></div>
       <div class="form-row">
-        <label>OTP Code</label>
+        <label for="otpCodeInput">OTP Code</label>
         <input type="text" id="otpCodeInput" maxlength="6" placeholder="6-digit OTP" />
       </div>
       <div class="form-row">
-        <label>New Admin Password</label>
+        <label for="newAdminPassInput">New Password</label>
         <input type="password" id="newAdminPassInput" placeholder="New password" onkeydown="if(event.key==='Enter') verifyOtpAndResetPass()" />
       </div>
       <div id="otpError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;"></div>
@@ -588,27 +592,12 @@
     </div>
   </div>
 
-  <div id="attendancePinModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="attPinModalTitle">Mark Present — Verify PIN</h3>
-      <p id="attPinSubtitle" style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);"></p>
-      <div class="form-row">
-        <label>Enter Your Personal PIN</label>
-        <input type="password" id="attPinInput" maxlength="8" placeholder="4-digit PIN" onkeydown="if(event.key==='Enter') submitAttendancePin()" />
-      </div>
-      <div id="attPinError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Incorrect PIN for this employee.</div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeAttendancePinModal()">Cancel</button>
-        <button class="btn btn-success" onclick="submitAttendancePin()">Mark Present</button>
-      </div>
-    </div>
-  </div>
-
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="pinModalTitle">Unlock Salary</h3>
+      <h3 id="pinModalTitle">Unlock PIN</h3>
+      <p id="pinModalSubtitle" style="margin:0 0 12px; font-size:0.83rem; color:var(--muted);"></p>
       <div class="form-row">
-        <label>Enter Your Personal Salary PIN</label>
+        <label>Enter Personal PIN</label>
         <input type="password" id="pinInput" maxlength="8" placeholder="4-digit PIN" onkeydown="if(event.key==='Enter') submitPin()" />
       </div>
       <div id="pinError" style="display:none; color:var(--red); font-size:0.83rem; font-weight:600;">Incorrect PIN. Please try again.</div>
@@ -648,6 +637,7 @@
     let state = {
       adminUser: "admin",
       adminPass: "drc2026",
+      adminPhone: "",
       officeStart: "10:00",
       weeklyOffDays: [0],
       customHolidays: {},
@@ -662,7 +652,7 @@
     let isAdmin = false;
     let unlockedEmpIds = new Set();
     let activePinEmpId = null;
-    let activeAttendancePinEmpId = null;
+    let pendingActionAfterPin = null;
     let pendingOtp = null;
     let pendingOtpPhone = null;
     let pendingOtpExpires = 0;
@@ -676,6 +666,7 @@
         if (!raw.adminUser && raw.adminCreds.user) merged.adminUser = raw.adminCreds.user;
         if (!raw.adminPass && raw.adminCreds.pass) merged.adminPass = raw.adminCreds.pass;
       }
+      merged.adminPhone = typeof merged.adminPhone === "string" ? merged.adminPhone : "";
       merged.adminCreds = { user: merged.adminUser, pass: merged.adminPass };
       merged.weeklyOffDays = Array.isArray(merged.weeklyOffDays) ? merged.weeklyOffDays : [0];
       merged.customHolidays = merged.customHolidays || {};
@@ -831,64 +822,40 @@
       return Math.max(0, Math.round(emp.salary - deduction));
     }
 
-    function openAttendancePinModal(empId) {
+    function recordPresentForEmployee(empId) {
       const selDate = document.getElementById("selectedDate").value;
       const today = getTodayStr();
       if (!isAdmin && selDate !== today) return;
-
-      const emp = state.employees.find((e) => e.id === empId);
-      if (!emp) return;
 
       if (!state.attendance[selDate]) state.attendance[selDate] = {};
       const existing = state.attendance[selDate][empId];
       if (!isAdmin && existing && existing.status) return;
 
-      activeAttendancePinEmpId = empId;
-      document.getElementById("attPinModalTitle").textContent = `Mark Present — ${emp.name}`;
-      document.getElementById("attPinSubtitle").textContent = `Enter ${emp.name}'s personal PIN to mark attendance for ${selDate}.`;
-      document.getElementById("attPinInput").value = "";
-      document.getElementById("attPinError").style.display = "none";
-      document.getElementById("attendancePinModal").classList.add("open");
-      setTimeout(() => document.getElementById("attPinInput").focus(), 50);
-    }
-
-    function closeAttendancePinModal() {
-      activeAttendancePinEmpId = null;
-      document.getElementById("attendancePinModal").classList.remove("open");
-    }
-
-    function submitAttendancePin() {
-      if (!activeAttendancePinEmpId) return;
-      const emp = state.employees.find((e) => e.id === activeAttendancePinEmpId);
-      const entered = document.getElementById("attPinInput").value.trim();
-      if (!emp || entered !== String(emp.pin || "1111")) {
-        document.getElementById("attPinError").style.display = "block";
-        return;
-      }
-
-      const selDate = document.getElementById("selectedDate").value;
-      const today = getTodayStr();
-      if (!isAdmin && selDate !== today) {
-        closeAttendancePinModal();
-        return;
-      }
-
-      if (!state.attendance[selDate]) state.attendance[selDate] = {};
-      const existing = state.attendance[selDate][emp.id];
-      if (!isAdmin && existing && existing.status) {
-        closeAttendancePinModal();
-        return;
-      }
-
       const now = new Date();
-      state.attendance[selDate][emp.id] = {
+      state.attendance[selDate][empId] = {
         status: "P",
         time: formatTime12(now),
         byAdmin: isAdmin
       };
-      closeAttendancePinModal();
       saveState();
       renderAll();
+    }
+
+    function markPresent(empId) {
+      const selDate = document.getElementById("selectedDate").value;
+      const today = getTodayStr();
+      if (!isAdmin && selDate !== today) return;
+
+      if (!state.attendance[selDate]) state.attendance[selDate] = {};
+      const existing = state.attendance[selDate][empId];
+      if (!isAdmin && existing && existing.status) return;
+
+      if (!isAdmin && !unlockedEmpIds.has(empId)) {
+        openPinModal(empId, "markPresent");
+        return;
+      }
+
+      recordPresentForEmployee(empId);
     }
 
     function adminSetStatus(empId, val) {
@@ -965,6 +932,7 @@
       state.employees.forEach((emp) => {
         const rec = (state.attendance[selDate] || {})[emp.id];
         const netSal = calcNetSalary(emp, selMonth);
+        const isUnlocked = isAdmin || unlockedEmpIds.has(emp.id);
 
         let statusHtml = `<span style="color:var(--muted);">—</span>`;
         if (rec && rec.status) {
@@ -997,15 +965,16 @@
             actionHtml = `<span class="locked-note">${holLabel}</span>`;
           } else if (selDate !== today) {
             actionHtml = `<span class="locked-note">Past/Future Date — View Only</span>`;
+          } else if (isUnlocked) {
+            actionHtml = `<button class="btn btn-success btn-sm" onclick="markPresent('${emp.id}')">Mark Present (✓)</button>`;
           } else {
-            actionHtml = `<button class="btn btn-success btn-sm" onclick="openAttendancePinModal('${emp.id}')">🔒 Mark Present</button>`;
+            actionHtml = `<button class="btn btn-success btn-sm" onclick="markPresent('${emp.id}')">🔒 Mark Present</button>`;
           }
         }
 
-        const canSeeSal = isAdmin || unlockedEmpIds.has(emp.id);
         let baseSalHtml = "";
         let netSalHtml = "";
-        if (canSeeSal) {
+        if (isUnlocked) {
           baseSalHtml = `৳${Number(emp.salary).toLocaleString()}`;
           netSalHtml = `<strong>৳${netSal.toLocaleString()}</strong> <button class="btn btn-sm" style="margin-left:6px;" onclick="openPayslip('${emp.id}')">Payslip</button>`;
         } else {
@@ -1128,6 +1097,7 @@
     function renderAdminTab() {
       document.getElementById("cfgStartTime").value = state.officeStart || "10:00";
       document.getElementById("cfgAdminUser").value = state.adminUser || "admin";
+      document.getElementById("cfgAdminPhone").value = state.adminPhone || "";
 
       const tbody = document.getElementById("rosterTableBody");
       tbody.innerHTML = "";
@@ -1179,10 +1149,12 @@
 
     function saveAdminCredentials() {
       const u = document.getElementById("cfgAdminUser").value.trim();
+      const ph = document.getElementById("cfgAdminPhone").value.trim();
       const p = document.getElementById("cfgAdminPass").value.trim();
-      if (!u || !p) return alert("Enter both username and new password.");
+      if (!u) return alert("Enter a username.");
       state.adminUser = u;
-      state.adminPass = p;
+      state.adminPhone = ph;
+      if (p) state.adminPass = p;
       document.getElementById("cfgAdminPass").value = "";
       saveState();
       alert("Admin login updated.");
@@ -1221,7 +1193,7 @@
 
     function openForgotPassModal() {
       closeAdminModal();
-      document.getElementById("otpPhoneInput").value = "";
+      document.getElementById("otpPhoneInput").value = state.adminPhone || "";
       document.getElementById("otpCodeInput").value = "";
       document.getElementById("newAdminPassInput").value = "";
       document.getElementById("otpInfo").style.display = "none";
@@ -1251,7 +1223,13 @@
         return;
       }
 
-      // Connect an SMS gateway or Firebase Phone Auth here for live SMS delivery
+      if (state.adminPhone && state.adminPhone.replace(/\D/g, "") !== digits) {
+        errEl.textContent = "Phone number does not match the saved admin phone number.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      // Replace with your SMS gateway / Firebase Phone Auth call for live SMS delivery
       pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
       pendingOtpPhone = digits;
       pendingOtpExpires = Date.now() + 5 * 60 * 1000;
@@ -1286,6 +1264,9 @@
       }
 
       state.adminPass = newPass;
+      if (!state.adminPhone) {
+        state.adminPhone = document.getElementById("otpPhoneInput").value.trim();
+      }
       pendingOtp = null;
       pendingOtpPhone = null;
       saveState();
@@ -1306,10 +1287,15 @@
       document.getElementById("hideSalariesBtn").style.display = (!isAdmin && unlockedEmpIds.size > 0) ? "inline-block" : "none";
     }
 
-    function openPinModal(empId) {
+    function openPinModal(empId, actionAfter = null) {
       activePinEmpId = empId;
+      pendingActionAfterPin = actionAfter;
       const emp = state.employees.find((e) => e.id === empId);
-      document.getElementById("pinModalTitle").textContent = `Unlock Salary — ${emp ? emp.name : ""}`;
+      document.getElementById("pinModalTitle").textContent = `Unlock — ${emp ? emp.name : ""}`;
+      document.getElementById("pinModalSubtitle").textContent =
+        actionAfter === "markPresent"
+          ? "Enter your personal PIN to unlock Mark Present and your salary view."
+          : "Enter your personal PIN to unlock your salary and attendance action.";
       document.getElementById("pinInput").value = "";
       document.getElementById("pinError").style.display = "none";
       document.getElementById("pinModal").classList.add("open");
@@ -1317,17 +1303,24 @@
     }
 
     function closePinModal() {
+      activePinEmpId = null;
+      pendingActionAfterPin = null;
       document.getElementById("pinModal").classList.remove("open");
     }
 
     function submitPin() {
       const emp = state.employees.find((e) => e.id === activePinEmpId);
       const entered = document.getElementById("pinInput").value.trim();
+      const actionAfter = pendingActionAfterPin;
       if (emp && entered === String(emp.pin || "1111")) {
         unlockedEmpIds.add(emp.id);
         closePinModal();
         updateRoleUI();
-        renderAll();
+        if (actionAfter === "markPresent") {
+          recordPresentForEmployee(emp.id);
+        } else {
+          renderAll();
+        }
       } else {
         document.getElementById("pinError").style.display = "block";
       }
@@ -1470,9 +1463,7 @@
     }
 
     Object.assign(window, {
-      openAttendancePinModal,
-      closeAttendancePinModal,
-      submitAttendancePin,
+      markPresent,
       adminSetStatus,
       saveWeeklyOffs,
       addOrUpdateHoliday,
